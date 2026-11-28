@@ -8,6 +8,21 @@
     // horário usado na saída prevista, igual ao exemplo do contrato
     const HORA_CHECK_OUT = 'T12:00:00';
 
+    const TIPO_QUARTO = {
+        SOLTEIRO: 'Solteiro',
+        CASAL_STANDARD: 'Casal Standard',
+        SUITE: 'Suíte',
+        CASAL_LUXO: 'Casal Luxo',
+        SOLTEIRO_EXECUTIVO: 'Solteiro Executivo',
+        SUITE_VISTA_MAR: 'Suíte Vista Mar',
+        DUPLO_SOLTEIRO: 'Duplo Solteiro',
+        SUITE_EXECUTIVA: 'Suíte Executiva'
+    };
+
+    function rotularTipoQuarto(tipo) {
+        return TIPO_QUARTO[tipo] || tipo || '';
+    }
+
     // GET /quartos/painel e devolve só os quartos DISPONIVEL
     async function listarQuartosDisponiveis() {
         const dados = await global.apiClient.get('/quartos/painel');
@@ -42,6 +57,7 @@
     }
 
     global.reservaService = {
+        rotularTipoQuarto,
         listarQuartosDisponiveis,
         calcularQuantidadeDiarias,
         calcularValorTotal,

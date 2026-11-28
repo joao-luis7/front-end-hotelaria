@@ -9,7 +9,7 @@ let quartos = [];
 let filtroAtual = 'TODOS';
 let carregando = false;
 let mensagemErro = null;
-let alertaAcao = null;
+let alertaPainel = null; // { tipo: 'erro' | 'sucesso', html: string }
 const idsEmAtualizacao = new Set();
 
 const STATUS_QUARTO = {
@@ -17,17 +17,6 @@ const STATUS_QUARTO = {
     OCUPADO: { rotulo: 'Ocupado', classe: 'ocupado', icone: 'ocupado' },
     MANUTENCAO: { rotulo: 'Manutenção', classe: 'manutencao', icone: 'manutencao' },
     BLOQUEADO: { rotulo: 'Bloqueado', classe: 'bloqueado', icone: 'bloqueado' }
-};
-
-const TIPO_QUARTO = {
-    SOLTEIRO: 'Solteiro',
-    CASAL_STANDARD: 'Casal Standard',
-    SUITE: 'Suíte',
-    CASAL_LUXO: 'Casal Luxo',
-    SOLTEIRO_EXECUTIVO: 'Solteiro Executivo',
-    SUITE_VISTA_MAR: 'Suíte Vista Mar',
-    DUPLO_SOLTEIRO: 'Duplo Solteiro',
-    SUITE_EXECUTIVA: 'Suíte Executiva'
 };
 
 const MENSAGEM_FILTRO_VAZIO = {
@@ -85,7 +74,9 @@ function montarCard(quarto) {
         classe: 'manutencao',
         icone: 'info'
     };
-    const rotuloTipo = escaparHtml(TIPO_QUARTO[quarto.tipo] || quarto.tipo);
+    const rotuloTipo = escaparHtml(
+        (window.reservaService && window.reservaService.rotularTipoQuarto(quarto.tipo)) || quarto.tipo
+    );
     const diariaFormatada = formatadorMoeda.format(Number(quarto.valorDiaria ?? 0));
     const numeroSeguro = escaparHtml(quarto.numero);
 
@@ -101,7 +92,7 @@ function montarCard(quarto) {
     let acoes = '';
     if (quarto.status === 'DISPONIVEL') {
         acoes = `
-            <button type="button" class="pq-btn pq-btn-primario">${iconeSvg.checkin} Check-in</button>
+            <button type="button" class="pq-btn pq-btn-primario" data-acao="abrir-checkin" data-id="${idQuarto}"${atributoDisabled}>${iconeSvg.checkin} Check-in</button>
             <button type="button" class="pq-btn pq-btn-manutencao" data-acao="alternar-manutencao" data-id="${idQuarto}" title="Colocar em manutenção" aria-label="Colocar quarto ${numeroSeguro} em manutenção"${atributoDisabled}>${iconeSvg.manutencao}</button>
             <button type="button" class="pq-btn pq-btn-info" aria-label="Detalhes do quarto ${numeroSeguro}">${iconeSvg.info}</button>
         `;
@@ -197,10 +188,10 @@ function montarPainel() {
         ? quartos
         : quartos.filter(q => q.status === filtroAtual);
 
-    const alertaHtml = alertaAcao
+    const alertaHtml = alertaPainel
         ? `
-            <div class="pq-alerta-erro" role="alert">
-                <span>${escaparHtml(alertaAcao)}</span>
+            <div class="pq-alerta pq-alerta-${alertaPainel.tipo}" role="alert">
+                <span>${alertaPainel.html}</span>
                 <button type="button" class="pq-alerta-fechar" aria-label="Fechar aviso">&times;</button>
             </div>
         `
@@ -229,7 +220,7 @@ function montarPainel() {
     const botaoFecharAlerta = area.querySelector('.pq-alerta-fechar');
     if (botaoFecharAlerta) {
         botaoFecharAlerta.addEventListener('click', () => {
-            alertaAcao = null;
+            alertaPainel = null;
             montarPainel();
         });
     }
@@ -239,6 +230,12 @@ function montarPainel() {
         botao.addEventListener('click', () => {
             filtroAtual = botao.dataset.filtro;
             montarPainel();
+        });
+    });
+
+    area.querySelectorAll('[data-acao="abrir-checkin"]').forEach(botao => {
+        botao.addEventListener('click', () => {
+            abrirCheckIn(Number(botao.dataset.id));
         });
     });
 
@@ -258,11 +255,32 @@ function recalcularContadores() {
     };
 }
 
+function abrirCheckIn(idQuarto) {
+    if (!idQuarto || idsEmAtualizacao.has(idQuarto) || !window.checkInModal) return;
+
+    const quarto = quartos.find(q => Number(q.id) === idQuarto);
+    if (!quarto || quarto.status !== 'DISPONIVEL') return;
+
+    alertaPainel = null;
+    window.checkInModal.abrir(quarto, {
+        aoConfirmar: reserva => {
+            alertaPainel = {
+                tipo: 'sucesso',
+                html: `Check-in confirmado: quarto <strong>${escaparHtml(reserva.numeroQuarto)}</strong> agora ocupado por <strong>${escaparHtml(reserva.nomeHospede)}</strong> — ${escaparHtml(reserva.quantidadeDiarias)} diária(s), total ${formatadorMoeda.format(Number(reserva.valorTotalDiarias ?? 0))}.`
+            };
+            carregarPainel();
+        },
+        aoConflito: () => {
+            carregarPainel();
+        }
+    });
+}
+
 async function alternarManutencao(idQuarto) {
     if (!idQuarto || idsEmAtualizacao.has(idQuarto)) return;
 
     idsEmAtualizacao.add(idQuarto);
-    alertaAcao = null;
+    alertaPainel = null;
     montarPainel();
 
     try {
@@ -274,7 +292,10 @@ async function alternarManutencao(idQuarto) {
             await carregarPainel();
         }
     } catch (erro) {
-        alertaAcao = erro?.message || 'Não foi possível alterar o status de manutenção do quarto.';
+        alertaPainel = {
+            tipo: 'erro',
+            html: escaparHtml(erro?.message || 'Não foi possível alterar o status de manutenção do quarto.')
+        };
     } finally {
         idsEmAtualizacao.delete(idQuarto);
         montarPainel();
@@ -311,6 +332,7 @@ async function carregarPainel() {
 // chamado pelo roteador: sempre começa mostrando todos
 function renderizarPainelQuartos() {
     filtroAtual = 'TODOS';
+    alertaPainel = null;
     carregarPainel();
 }
 

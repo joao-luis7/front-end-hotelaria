@@ -276,24 +276,34 @@
     cursor: not-allowed;
 }
 
-.pq-alerta-erro {
+.pq-alerta {
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 12px;
     padding: 12px 16px;
     margin-bottom: 16px;
-    background: #FFFBFB;
-    border: 1px solid #F5A3A3;
+    border: 1px solid;
     border-radius: 8px;
     font-size: 13px;
+}
+
+.pq-alerta-erro {
+    background: #FFFBFB;
+    border-color: #F5A3A3;
     color: var(--pq-ocupado);
+}
+
+.pq-alerta-sucesso {
+    background: var(--pq-livre-fundo);
+    border-color: var(--pq-livre-borda);
+    color: var(--pq-livre);
 }
 
 .pq-alerta-fechar {
     border: none;
     background: transparent;
-    color: var(--pq-ocupado);
+    color: inherit;
     font-size: 18px;
     line-height: 1;
     cursor: pointer;
