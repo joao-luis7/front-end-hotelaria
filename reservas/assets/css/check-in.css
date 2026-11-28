@@ -1,0 +1,448 @@
+/* Check-in (PB-05 + PB-06 + PB-15) - classes com prefixo ci- para não conflitar com o resto */
+
+:root {
+    --ci-primaria: #0F364E;
+    --ci-primaria-hover: #0A2536;
+    --ci-titulo: #191C1E;
+    --ci-texto: #42474D;
+    --ci-texto-suave: #72787D;
+    --ci-borda: #C2C7CD;
+    --ci-borda-suave: #ECEEF1;
+    --ci-fundo-cinza: #F2F4F7;
+
+    --ci-livre: #1B7F5F;
+    --ci-livre-fundo: #E6F5EF;
+    --ci-livre-borda: #4FD1A5;
+
+    --ci-erro: #BA1A1A;
+    --ci-erro-fundo: #FFF5F5;
+    --ci-erro-borda: #F5A3A3;
+}
+
+/* a section do roteador é uma caixa branca, aqui fica transparente como no Figma */
+#check-in-view {
+    background: transparent;
+    padding: 0;
+}
+
+.ci-cabecalho {
+    margin-bottom: 20px;
+}
+
+.ci-titulo {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--ci-primaria);
+    margin: 0;
+}
+
+/* ---------- Busca + filtros ---------- */
+.ci-barra {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    margin-bottom: 20px;
+    background: #FFFFFF;
+    border: 1px solid var(--ci-borda-suave);
+    border-radius: 10px;
+}
+
+.ci-busca {
+    position: relative;
+    flex: 1;
+    min-width: 220px;
+}
+
+.ci-busca-icone {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+}
+
+.ci-busca-input {
+    width: 100%;
+    height: 38px;
+    padding: 8px 12px 8px 36px;
+    border: 1px solid var(--ci-borda-suave);
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.ci-busca-input:focus,
+.ci-input:focus {
+    outline: none;
+    border-color: var(--ci-primaria);
+    box-shadow: 0 0 0 3px rgba(15, 54, 78, 0.15);
+}
+
+.ci-filtros {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.ci-filtro {
+    height: 34px;
+    padding: 0 14px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    font-size: 13px;
+    color: var(--ci-texto);
+    cursor: pointer;
+}
+
+.ci-filtro:hover {
+    background: var(--ci-fundo-cinza);
+}
+
+.ci-filtro.ativo {
+    background: var(--ci-primaria);
+    color: #FFFFFF;
+    font-weight: 600;
+}
+
+/* ---------- Cards de quarto ---------- */
+.ci-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 16px;
+}
+
+.ci-card {
+    padding: 16px;
+    background: #FFFFFF;
+    border: 1px solid var(--ci-borda-suave);
+    border-radius: 10px;
+}
+
+.ci-card-topo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.ci-card-numero {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--ci-titulo);
+}
+
+.ci-badge-livre {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 10px;
+    border: 1px solid var(--ci-livre-borda);
+    border-radius: 999px;
+    background: var(--ci-livre-fundo);
+    color: var(--ci-livre);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.ci-card-tipo {
+    font-size: 13px;
+    color: var(--ci-texto-suave);
+    margin-bottom: 12px;
+}
+
+.ci-card-diaria {
+    font-size: 13px;
+    color: var(--ci-texto-suave);
+    margin-bottom: 16px;
+}
+
+.ci-card-diaria strong {
+    font-size: 15px;
+    color: var(--ci-primaria);
+}
+
+.ci-card-acoes {
+    display: flex;
+    gap: 8px;
+}
+
+.ci-btn-info {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 36px;
+    height: 36px;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--ci-texto-suave);
+}
+
+.ci-btn-info:hover {
+    background: var(--ci-fundo-cinza);
+}
+
+/* ---------- Botões ---------- */
+.ci-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 38px;
+    padding: 0 16px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.ci-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.ci-btn-iniciar,
+.ci-btn-confirmar {
+    background: var(--ci-primaria);
+    color: #FFFFFF;
+}
+
+.ci-btn-iniciar:hover,
+.ci-btn-confirmar:hover:not(:disabled) {
+    background: var(--ci-primaria-hover);
+}
+
+.ci-btn-buscar {
+    background: var(--ci-borda-suave);
+    border-color: var(--ci-borda);
+    color: var(--ci-titulo);
+    white-space: nowrap;
+}
+
+.ci-btn-buscar:hover:not(:disabled) {
+    background: #E2E5E9;
+}
+
+.ci-btn-cancelar {
+    background: #FFFFFF;
+    border-color: var(--ci-borda);
+    color: var(--ci-titulo);
+}
+
+.ci-btn-cancelar:hover {
+    background: var(--ci-fundo-cinza);
+}
+
+/* ---------- Modal ---------- */
+.ci-modal-dialog {
+    max-width: 560px;
+}
+
+.ci-modal-content {
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+}
+
+.ci-modal-topo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 24px 12px;
+}
+
+.ci-modal-titulo {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ci-primaria);
+    margin: 0;
+}
+
+.ci-modal-corpo {
+    padding: 0 24px 20px;
+    border-bottom: 1px solid var(--ci-borda-suave);
+}
+
+.ci-quarto-resumo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 12px;
+    margin-bottom: 4px;
+    background: var(--ci-fundo-cinza);
+    border-radius: 6px;
+    font-size: 13px;
+    color: var(--ci-titulo);
+}
+
+.ci-secao {
+    padding: 16px 0;
+    border-bottom: 1px solid var(--ci-borda-suave);
+}
+
+.ci-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ci-titulo);
+    margin-bottom: 6px;
+}
+
+.ci-input {
+    width: 100%;
+    height: 38px;
+    padding: 6px 12px;
+    border: 1px solid var(--ci-borda);
+    border-radius: 6px;
+    background: #FFFFFF;
+    font-size: 14px;
+    color: var(--ci-titulo);
+}
+
+.ci-input[readonly] {
+    background: var(--ci-fundo-cinza);
+}
+
+.ci-cpf-linha {
+    display: flex;
+    gap: 8px;
+}
+
+/* campo de CPF com ícone dentro, como no Figma */
+.ci-cpf-campo {
+    position: relative;
+    flex: 1;
+}
+
+.ci-cpf-icone {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    color: var(--ci-texto-suave);
+}
+
+.ci-cpf-campo .ci-input {
+    padding-left: 34px;
+}
+
+/* espaço só entre o campo "Nome Completo" e a linha de baixo.
+   Os dois campos lado a lado ficam sem margem, alinhados */
+.ci-secao > .ci-campo + .ci-linha-2 {
+    margin-top: 14px;
+}
+
+.ci-linha-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    align-items: start;
+}
+
+.ci-erro-campo {
+    color: var(--ci-erro);
+    font-size: 12px;
+    margin-top: 4px;
+}
+
+.ci-erro-campo:empty {
+    display: none;
+}
+
+/* mensagem abaixo da busca por CPF */
+.ci-chip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
+    padding: 6px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+}
+
+.ci-chip-sucesso {
+    background: var(--ci-livre-fundo);
+    color: var(--ci-livre);
+}
+
+.ci-chip-erro {
+    background: var(--ci-erro-fundo);
+    color: var(--ci-erro);
+}
+
+.ci-chip-info {
+    background: var(--ci-fundo-cinza);
+    color: var(--ci-texto);
+}
+
+/* total: "3 diárias x R$ 240,00   Total a pagar: R$ 720,00" */
+.ci-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-top: 16px;
+    padding: 16px;
+    background: var(--ci-fundo-cinza);
+    border: 1px solid var(--ci-borda-suave);
+    border-radius: 8px;
+    font-size: 13px;
+    color: var(--ci-texto);
+}
+
+.ci-total strong {
+    font-size: 18px;
+    color: var(--ci-titulo);
+}
+
+.ci-modal-rodape {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 14px 24px;
+}
+
+/* ---------- Alertas e estados ---------- */
+.ci-alerta {
+    padding: 10px 14px;
+    margin: 12px 0 0;
+    border: 1px solid;
+    border-radius: 8px;
+    font-size: 13px;
+}
+
+#ci-feedback .ci-alerta {
+    margin: 0 0 16px;
+}
+
+.ci-alerta-sucesso {
+    background: var(--ci-livre-fundo);
+    border-color: var(--ci-livre-borda);
+    color: var(--ci-livre);
+}
+
+.ci-alerta-erro {
+    background: var(--ci-erro-fundo);
+    border-color: var(--ci-erro-borda);
+    color: var(--ci-erro);
+}
+
+.ci-estado {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 32px;
+    background: #FFFFFF;
+    border-radius: 10px;
+    text-align: center;
+    color: var(--ci-texto);
+    font-size: 14px;
+}
+
+.ci-estado-erro {
+    color: var(--ci-erro);
+}
