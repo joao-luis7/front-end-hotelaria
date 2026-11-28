@@ -96,7 +96,25 @@ const rotas = {
     },
     'check-in': {
         titulo: 'Check-in',
-        desenvolvido: false
+        desenvolvido: true,
+        caminhoArquivo: 'reservas/pages/check-in.html',
+        perfisPermitidos: ['Recepcionista', 'Dono'],
+        aoRenderizar: () => window.checkIn && window.checkIn.renderizar(),
+        templateFallback: `
+            <section class="area-conteudo" id="check-in-view">
+                <header class="ci-cabecalho">
+                    <h2 class="ci-titulo">Selecione um quarto</h2>
+                </header>
+                <div id="ci-feedback"></div>
+                <div class="ci-barra">
+                    <div class="ci-busca">
+                        <input type="search" id="ci-busca-quarto" class="ci-busca-input" placeholder="Buscar por número do quarto..." autocomplete="off" aria-label="Buscar por número do quarto">
+                    </div>
+                    <div class="ci-filtros" id="ci-filtros"></div>
+                </div>
+                <div id="ci-lista"></div>
+            </section>
+        `
     },
     'pedidos': {
         titulo: 'Pedidos',
