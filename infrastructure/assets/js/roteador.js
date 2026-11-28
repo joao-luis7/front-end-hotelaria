@@ -96,7 +96,86 @@ const rotas = {
     },
     'check-in': {
         titulo: 'Check-in',
-        desenvolvido: false
+        desenvolvido: true,
+        caminhoArquivo: 'reservas/pages/check-in.html',
+        perfisPermitidos: ['Recepcionista', 'Dono'],
+        aoRenderizar: () => window.checkIn && window.checkIn.renderizar(),
+        templateFallback: `
+            <section class="area-conteudo" id="check-in-view">
+                <header class="ci-cabecalho">
+                    <h2 class="ci-titulo">Selecione um quarto</h2>
+                </header>
+                <div id="ci-feedback"></div>
+                <div class="ci-barra">
+                    <div class="ci-busca">
+                        <input type="search" id="ci-busca-quarto" class="ci-busca-input" placeholder="Buscar por número do quarto..." autocomplete="off" aria-label="Buscar por número do quarto">
+                    </div>
+                    <div class="ci-filtros" id="ci-filtros"></div>
+                </div>
+                <div id="ci-lista"></div>
+                <div class="modal fade" id="modal-check-in" tabindex="-1" aria-labelledby="ci-modal-titulo" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered ci-modal-dialog">
+                        <div class="modal-content ci-modal-content">
+                            <div class="ci-modal-topo">
+                                <h3 class="ci-modal-titulo" id="ci-modal-titulo">Check-in</h3>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                            </div>
+                            <div class="ci-modal-corpo">
+                                <div class="ci-quarto-resumo" id="ci-modal-quarto"></div>
+                                <form id="ci-form-cpf" class="ci-secao" novalidate>
+                                    <label for="ci-input-cpf" class="ci-label">Busca por CPF</label>
+                                    <div class="ci-cpf-linha">
+                                        <div class="ci-cpf-campo">
+                                            <span class="ci-cpf-icone" aria-hidden="true">
+                                                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="1.5" y="3" width="13" height="10" rx="1.5"/><circle cx="5.5" cy="7.3" r="1.5"/><path d="M3.3 11c.4-1.1 1.2-1.7 2.2-1.7s1.8.6 2.2 1.7M9.5 6.5h3M9.5 9h2"/></svg>
+                                            </span>
+                                            <input type="text" id="ci-input-cpf" class="ci-input" placeholder="000.000.000-00" maxlength="14" inputmode="numeric" autocomplete="off">
+                                        </div>
+                                        <button type="submit" class="ci-btn ci-btn-buscar" id="ci-btn-buscar">Buscar</button>
+                                    </div>
+                                    <div id="ci-resultado-busca"></div>
+                                </form>
+                                <div class="ci-secao">
+                                    <div class="ci-campo">
+                                        <label for="ci-nome" class="ci-label">Nome Completo</label>
+                                        <input type="text" id="ci-nome" class="ci-input" readonly>
+                                    </div>
+                                    <div class="ci-linha-2">
+                                        <div class="ci-campo">
+                                            <label for="ci-cpf" class="ci-label">CPF</label>
+                                            <input type="text" id="ci-cpf" class="ci-input" readonly>
+                                        </div>
+                                        <div class="ci-campo">
+                                            <label for="ci-telefone" class="ci-label">Telefone</label>
+                                            <input type="text" id="ci-telefone" class="ci-input" readonly>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="ci-secao">
+                                    <div class="ci-linha-2">
+                                        <div class="ci-campo">
+                                            <label for="ci-entrada" class="ci-label">Entrada</label>
+                                            <input type="text" id="ci-entrada" class="ci-input" readonly>
+                                        </div>
+                                        <div class="ci-campo">
+                                            <label for="ci-saida" class="ci-label">Saída prevista</label>
+                                            <input type="date" id="ci-saida" class="ci-input">
+                                        </div>
+                                    </div>
+                                    <div class="ci-erro-campo" id="ci-erro-saida"></div>
+                                </div>
+                                <div class="ci-total" id="ci-resumo"></div>
+                                <div id="ci-erro-modal"></div>
+                            </div>
+                            <div class="ci-modal-rodape">
+                                <button type="button" class="ci-btn ci-btn-cancelar" data-bs-dismiss="modal">Cancelar</button>
+                                <button type="button" class="ci-btn ci-btn-confirmar" id="ci-btn-confirmar" disabled>Confirmar check-in</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        `
     },
     'pedidos': {
         titulo: 'Pedidos',
