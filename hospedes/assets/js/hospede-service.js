@@ -87,6 +87,30 @@
     }
 
     /**
+     * Regra de nome compartilhada entre cadastro e edição.
+     * @param {string} nomeCompleto - já sem espaços nas pontas
+     * @returns {string|null} mensagem de erro ou null se válido
+     */
+    function validarNome(nomeCompleto) {
+        if (!nomeCompleto) return 'O nome completo é obrigatório.';
+        if (nomeCompleto.length < 3) return 'Informe o nome e sobrenome do hóspede.';
+        return null;
+    }
+
+    /**
+     * Regra de telefone compartilhada entre cadastro e edição.
+     * @param {string} telefoneLimpo - apenas dígitos
+     * @returns {string|null} mensagem de erro ou null se válido
+     */
+    function validarTelefone(telefoneLimpo) {
+        if (!telefoneLimpo) return 'O telefone é obrigatório.';
+        if (telefoneLimpo.length < 10 || telefoneLimpo.length > 11) {
+            return 'Informe um telefone válido com DDD (10 ou 11 dígitos).';
+        }
+        return null;
+    }
+
+    /**
      * Valida os campos do formulário de cadastro de hóspede (PB-07) e monta o payload sanitizado.
      * Campos obrigatórios: nomeCompleto, cpf (11 dígitos) e telefone (10 ou 11 dígitos).
      * Campo opcional: email (validado apenas se preenchido).
@@ -100,11 +124,8 @@
         const emailTexto = String(dados.email ?? '').trim();
         const erros = {};
 
-        if (!nomeCompleto) {
-            erros.nomeCompleto = 'O nome completo é obrigatório.';
-        } else if (nomeCompleto.length < 3) {
-            erros.nomeCompleto = 'Informe o nome e sobrenome do hóspede.';
-        }
+        const erroNome = validarNome(nomeCompleto);
+        if (erroNome) erros.nomeCompleto = erroNome;
 
         if (!cpfLimpo) {
             erros.cpf = 'O CPF é obrigatório.';
@@ -112,11 +133,8 @@
             erros.cpf = 'O CPF deve conter exatamente 11 dígitos numéricos.';
         }
 
-        if (!telefoneLimpo) {
-            erros.telefone = 'O telefone é obrigatório.';
-        } else if (telefoneLimpo.length < 10 || telefoneLimpo.length > 11) {
-            erros.telefone = 'Informe um telefone válido com DDD (10 ou 11 dígitos).';
-        }
+        const erroTelefone = validarTelefone(telefoneLimpo);
+        if (erroTelefone) erros.telefone = erroTelefone;
 
         if (emailTexto && !validarEmail(emailTexto)) {
             erros.email = 'Formato de e-mail inválido.';
@@ -128,6 +146,38 @@
             payload: {
                 nomeCompleto,
                 cpf: cpfLimpo,
+                telefone: telefoneLimpo,
+                email: emailTexto ? emailTexto : null
+            }
+        };
+    }
+
+    /**
+     * Valida os campos editáveis do hóspede (nome, telefone, e-mail opcional) com as mesmas regras do cadastro.
+     * @param {{ nomeCompleto?: string, telefone?: string, email?: string }} dados
+     * @returns {{ valido: boolean, erros: Record<string, string>, payload: { nomeCompleto: string, telefone: string, email: string|null } }}
+     */
+    function validarDadosEdicao(dados = {}) {
+        const nomeCompleto = String(dados.nomeCompleto ?? '').trim();
+        const telefoneLimpo = sanitizarTelefone(dados.telefone);
+        const emailTexto = String(dados.email ?? '').trim();
+        const erros = {};
+
+        const erroNome = validarNome(nomeCompleto);
+        if (erroNome) erros.nomeCompleto = erroNome;
+
+        const erroTelefone = validarTelefone(telefoneLimpo);
+        if (erroTelefone) erros.telefone = erroTelefone;
+
+        if (emailTexto && !validarEmail(emailTexto)) {
+            erros.email = 'Formato de e-mail inválido.';
+        }
+
+        return {
+            valido: Object.keys(erros).length === 0,
+            erros,
+            payload: {
+                nomeCompleto,
                 telefone: telefoneLimpo,
                 email: emailTexto ? emailTexto : null
             }
@@ -197,6 +247,7 @@
         ehBuscaPorCpf,
         validarEmail,
         validarDadosCadastro,
+        validarDadosEdicao,
         cadastrar,
         buscarPorCpf,
         listar,
