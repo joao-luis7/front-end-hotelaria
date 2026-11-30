@@ -127,9 +127,9 @@ window.gestaoHospedes = (function () {
                     <span class="gh-nome-hospede">${nomeSeguro}</span>
                     ${emailHtml}
                 </td>
-                <td>${cpfFormatado}</td>
-                <td>${telefoneFormatado}</td>
-                <td>${montarBadgeSituacao(Boolean(hospede.ativo))}</td>
+                <td data-label="CPF">${cpfFormatado}</td>
+                <td data-label="Telefone">${telefoneFormatado}</td>
+                <td data-label="Situação">${montarBadgeSituacao(Boolean(hospede.ativo))}</td>
                 <td class="gh-col-acoes">
                     <div class="gh-acoes-grupo">
                         <button
