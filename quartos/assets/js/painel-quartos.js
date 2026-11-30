@@ -94,21 +94,25 @@ function montarCard(quarto) {
         acoes = `
             <button type="button" class="pq-btn pq-btn-primario" data-acao="abrir-checkin" data-id="${idQuarto}"${atributoDisabled}>${iconeSvg.checkin} Check-in</button>
             <button type="button" class="pq-btn pq-btn-manutencao" data-acao="alternar-manutencao" data-id="${idQuarto}" title="Colocar em manutenção" aria-label="Colocar quarto ${numeroSeguro} em manutenção"${atributoDisabled}>${iconeSvg.manutencao}</button>
-            <button type="button" class="pq-btn pq-btn-info" aria-label="Detalhes do quarto ${numeroSeguro}">${iconeSvg.info}</button>
+            <button type="button" class="pq-btn pq-btn-info" data-acao="abrir-ficha-quarto" data-id="${idQuarto}" title="Ver ficha do quarto" aria-label="Detalhes do quarto ${numeroSeguro}"${atributoDisabled}>${iconeSvg.info}</button>
         `;
     } else if (quarto.status === 'OCUPADO') {
         acoes = `
             <button type="button" class="pq-btn pq-btn-contorno">${iconeSvg.ver} Ver quarto</button>
-            <button type="button" class="pq-btn pq-btn-info" aria-label="Detalhes do quarto ${numeroSeguro}">${iconeSvg.info}</button>
+            <button type="button" class="pq-btn pq-btn-info" data-acao="abrir-ficha-quarto" data-id="${idQuarto}" title="Ver ficha do quarto" aria-label="Detalhes do quarto ${numeroSeguro}"${atributoDisabled}>${iconeSvg.info}</button>
         `;
     } else if (quarto.status === 'MANUTENCAO') {
         const textoBotao = atualizando ? 'Liberando...' : `${iconeSvg.livre} Liberar Quarto`;
         acoes = `
             <button type="button" class="pq-btn pq-btn-contorno pq-btn-liberar" data-acao="alternar-manutencao" data-id="${idQuarto}" aria-label="Liberar quarto ${numeroSeguro}"${atributoDisabled}>${textoBotao}</button>
+            <button type="button" class="pq-btn pq-btn-info" data-acao="abrir-ficha-quarto" data-id="${idQuarto}" title="Ver ficha do quarto" aria-label="Detalhes do quarto ${numeroSeguro}"${atributoDisabled}>${iconeSvg.info}</button>
         `;
     } else {
-        // BLOQUEADO não possui ações disponíveis
-        acoes = '<span class="pq-sem-acoes">Sem ações disponíveis</span>';
+        // BLOQUEADO permite consulta da ficha do quarto pelo ícone (i)
+        acoes = `
+            <span class="pq-sem-acoes">Sem ações disponíveis</span>
+            <button type="button" class="pq-btn pq-btn-info" data-acao="abrir-ficha-quarto" data-id="${idQuarto}" title="Ver ficha do quarto" aria-label="Detalhes do quarto ${numeroSeguro}"${atributoDisabled}>${iconeSvg.info}</button>
+        `;
     }
 
     return `
@@ -244,6 +248,12 @@ function montarPainel() {
             alternarManutencao(Number(botao.dataset.id));
         });
     });
+
+    area.querySelectorAll('[data-acao="abrir-ficha-quarto"]').forEach(botao => {
+        botao.addEventListener('click', () => {
+            abrirFichaQuarto(Number(botao.dataset.id));
+        });
+    });
 }
 
 function recalcularContadores() {
@@ -272,6 +282,30 @@ function abrirCheckIn(idQuarto) {
         },
         aoConflito: () => {
             carregarPainel();
+        }
+    });
+}
+
+function abrirFichaQuarto(idQuarto) {
+    if (!idQuarto || idsEmAtualizacao.has(idQuarto) || typeof window.abrirFichaQuarto !== 'function') return;
+
+    window.abrirFichaQuarto(idQuarto, {
+        aoAlterarManutencao: (quartoAtualizado, quartoAnterior) => {
+            if (quartoAtualizado) {
+                const numero = escaparHtml(quartoAtualizado.numero || quartoAnterior?.numero || idQuarto);
+                const novoStatus = quartoAtualizado.status === 'MANUTENCAO' ? 'Em Manutenção' : 'Livre';
+                alertaPainel = {
+                    tipo: 'sucesso',
+                    html: `Status do quarto <strong>${numero}</strong> atualizado para <strong>${novoStatus}</strong>.`
+                };
+            }
+            carregarPainel();
+        },
+        aoIniciarCheckIn: quartoDetalhe => {
+            if (window.checkIn && typeof window.checkIn.definirQuartoPreSelecionado === 'function' && quartoDetalhe?.id) {
+                window.checkIn.definirQuartoPreSelecionado(quartoDetalhe.id);
+            }
+            window.location.hash = '#check-in';
         }
     });
 }
@@ -336,6 +370,10 @@ function renderizarPainelQuartos() {
     carregarPainel();
 }
 
-return { renderizar: renderizarPainelQuartos };
+return {
+    renderizar: renderizarPainelQuartos,
+    recarregar: carregarPainel,
+    abrirFichaQuarto
+};
 
 })();
