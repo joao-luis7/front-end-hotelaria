@@ -57,6 +57,14 @@ window.gestaoHospedes = (function () {
         hospedesCarregados = ordenarPorNome(hospedesCarregados);
     }
 
+    // Mantém o card da busca por CPF igual ao hóspede atualizado na lista
+    function sincronizarResultadoBuscaCpf(hospede) {
+        if (resultadoBuscaCpf && resultadoBuscaCpf.hospede &&
+            Number(resultadoBuscaCpf.hospede.id) === Number(hospede.id)) {
+            resultadoBuscaCpf.hospede = hospede;
+        }
+    }
+
     function renderizarFeedbackTopo() {
         const container = document.getElementById('gh-feedback-topo');
         if (!container) return;
@@ -119,9 +127,9 @@ window.gestaoHospedes = (function () {
                     <span class="gh-nome-hospede">${nomeSeguro}</span>
                     ${emailHtml}
                 </td>
-                <td>${cpfFormatado}</td>
-                <td>${telefoneFormatado}</td>
-                <td>${montarBadgeSituacao(Boolean(hospede.ativo))}</td>
+                <td data-label="CPF">${cpfFormatado}</td>
+                <td data-label="Telefone">${telefoneFormatado}</td>
+                <td data-label="Situação">${montarBadgeSituacao(Boolean(hospede.ativo))}</td>
                 <td class="gh-col-acoes">
                     <div class="gh-acoes-grupo">
                         <button
@@ -861,36 +869,27 @@ window.gestaoHospedes = (function () {
         const inputEmail = document.getElementById('input-editar-email-hospede');
 
         const id = inputId ? inputId.value : null;
-        const nomeCompleto = inputNome ? inputNome.value.trim() : '';
-        const telefone = inputTel ? inputTel.value.trim() : '';
-        const email = inputEmail ? inputEmail.value.trim() : '';
+        const validacao = window.hospedeService.validarDadosEdicao({
+            nomeCompleto: inputNome ? inputNome.value : '',
+            telefone: inputTel ? inputTel.value : '',
+            email: inputEmail ? inputEmail.value : ''
+        });
 
-        let valido = true;
-        if (!nomeCompleto) {
-            if (inputNome) inputNome.classList.add('gh-input-invalido');
-            const erroNome = document.getElementById('erro-editar-nome-hospede');
-            if (erroNome) erroNome.textContent = 'O nome completo é obrigatório.';
-            valido = false;
-        }
-        if (!telefone) {
-            if (inputTel) inputTel.classList.add('gh-input-invalido');
-            const erroTel = document.getElementById('erro-editar-telefone-hospede');
-            if (erroTel) erroTel.textContent = 'O telefone é obrigatório.';
-            valido = false;
-        }
-        if (!email) {
-            if (inputEmail) inputEmail.classList.add('gh-input-invalido');
-            const erroEmail = document.getElementById('erro-editar-email-hospede');
-            if (erroEmail) erroEmail.textContent = 'O e-mail é obrigatório.';
-            valido = false;
-        } else if (!window.hospedeService.validarEmail(email)) {
-            if (inputEmail) inputEmail.classList.add('gh-input-invalido');
-            const erroEmail = document.getElementById('erro-editar-email-hospede');
-            if (erroEmail) erroEmail.textContent = 'Formato de e-mail inválido.';
-            valido = false;
-        }
+        const camposEdicao = {
+            nomeCompleto: { input: inputNome, erro: 'erro-editar-nome-hospede' },
+            telefone: { input: inputTel, erro: 'erro-editar-telefone-hospede' },
+            email: { input: inputEmail, erro: 'erro-editar-email-hospede' }
+        };
+        Object.entries(validacao.erros).forEach(([campo, mensagem]) => {
+            const alvo = camposEdicao[campo];
+            if (alvo.input) alvo.input.classList.add('gh-input-invalido');
+            const elErro = document.getElementById(alvo.erro);
+            if (elErro) elErro.textContent = mensagem;
+        });
 
-        if (!valido) return;
+        if (!validacao.valido) return;
+
+        const { nomeCompleto, telefone, email } = validacao.payload;
 
         const btnSalvar = document.getElementById('btn-salvar-editar-hospede');
         if (btnSalvar) {
@@ -905,14 +904,10 @@ window.gestaoHospedes = (function () {
                 email
             });
 
-            const index = hospedesCarregados.findIndex(h => Number(h.id) === Number(id));
-            if (index >= 0) {
-                hospedesCarregados[index] = Object.assign({}, hospedesCarregados[index], resposta || {
-                    nomeCompleto,
-                    telefone,
-                    email
-                });
-            }
+            const atual = hospedesCarregados.find(h => Number(h.id) === Number(id));
+            const atualizado = Object.assign({}, atual, resposta || { nomeCompleto, telefone, email });
+            mesclarHospedeNaLista(atualizado);
+            sincronizarResultadoBuscaCpf(atualizado);
 
             const modalEl = document.getElementById('modal-edicao-hospede');
             if (modalEl && window.bootstrap) {
@@ -948,6 +943,9 @@ window.gestaoHospedes = (function () {
         if (inputId) inputId.value = hospede.id;
         if (elNome) elNome.textContent = hospede.nomeCompleto || hospede.nome || '';
 
+        const alertaEl = document.getElementById('gh-alerta-modal-inativar');
+        if (alertaEl) alertaEl.innerHTML = '';
+
         const modalEl = document.getElementById('modal-inativar-hospede');
         if (modalEl && window.bootstrap) {
             window.bootstrap.Modal.getOrCreateInstance(modalEl).show();
@@ -974,6 +972,7 @@ window.gestaoHospedes = (function () {
                 if (resposta && typeof resposta.ativo !== 'undefined') {
                     hospedesCarregados[index] = Object.assign({}, hospedesCarregados[index], resposta);
                 }
+                sincronizarResultadoBuscaCpf(hospedesCarregados[index]);
             }
 
             const modalEl = document.getElementById('modal-inativar-hospede');
@@ -988,11 +987,10 @@ window.gestaoHospedes = (function () {
             renderizarFeedbackTopo();
             renderizarConteudoTabela();
         } catch (erro) {
-            feedbackTopo = {
-                tipo: 'erro',
-                mensagem: erro.message || 'Erro ao inativar hóspede.'
-            };
-            renderizarFeedbackTopo();
+            const alertaEl = document.getElementById('gh-alerta-modal-inativar');
+            if (alertaEl) {
+                alertaEl.innerHTML = `<div class="gh-alerta gh-alerta-erro mb-3">${escaparHtml(erro.message || 'Erro ao inativar hóspede.')}</div>`;
+            }
         } finally {
             if (btnConfirmar) {
                 btnConfirmar.disabled = false;

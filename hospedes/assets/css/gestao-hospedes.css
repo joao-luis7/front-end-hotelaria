@@ -437,7 +437,6 @@
 /* ---------- Modal de Cadastro de Hóspede (PB-07 - Figma) ---------- */
 .gh-modal-dialog {
     max-width: 448px;
-    width: 100%;
 }
 
 .gh-modal-content {
@@ -780,4 +779,72 @@
 .gh-btn-perigo-modal:disabled {
     opacity: 0.65;
     cursor: not-allowed;
+}
+
+/* Modal de inativação não tem formulário: dispensa a altura mínima do modal de cadastro */
+#modal-inativar-hospede .gh-modal-content {
+    min-height: auto;
+}
+
+/* CPF e telefone não quebram linha */
+.gh-tabela td[data-label] {
+    white-space: nowrap;
+}
+
+/* ---------- Tablet e celular: cada hóspede vira um card ---------- */
+@media (max-width: 991px) {
+    .gh-tabela thead {
+        display: none;
+    }
+
+    .gh-tabela,
+    .gh-tabela tbody,
+    .gh-tabela tr,
+    .gh-tabela td {
+        display: block;
+        width: 100%;
+    }
+
+    .gh-tabela tbody tr {
+        position: relative;
+        padding: 16px;
+    }
+
+    .gh-tabela td {
+        padding: 0;
+    }
+
+    /* Nome e e-mail: espaço à direita para os botões de ação */
+    .gh-tabela td:first-child {
+        padding-right: 80px;
+        margin-bottom: 10px;
+    }
+
+    .gh-email-hospede {
+        overflow-wrap: anywhere;
+    }
+
+    .gh-tabela td[data-label] {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 4px 0;
+    }
+
+    .gh-tabela td[data-label]::before {
+        content: attr(data-label);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+        color: var(--gh-texto-placeholder);
+    }
+
+    .gh-tabela td.gh-col-acoes {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        width: auto;
+    }
 }

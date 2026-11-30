@@ -118,8 +118,8 @@ const rotas = {
                                     <div class="gh-erro-campo" id="erro-editar-telefone-hospede"></div>
                                 </div>
                                 <div class="gh-campo-grupo">
-                                    <label for="input-editar-email-hospede" class="gh-label">EMAIL</label>
-                                    <input type="email" id="input-editar-email-hospede" name="email" class="gh-input" placeholder="usuario@gmail.com" maxlength="150" autocomplete="email" required>
+                                    <label for="input-editar-email-hospede" class="gh-label">EMAIL <span class="gh-opcional">(opcional)</span></label>
+                                    <input type="email" id="input-editar-email-hospede" name="email" class="gh-input" placeholder="usuario@gmail.com" maxlength="150" autocomplete="email">
                                     <div class="gh-erro-campo" id="erro-editar-email-hospede"></div>
                                 </div>
                                 <div class="gh-modal-footer">
@@ -138,6 +138,7 @@ const rotas = {
                                 <button type="button" class="gh-modal-fechar" id="gh-btn-fechar-modal-inativar" data-bs-dismiss="modal" aria-label="Fechar"></button>
                             </div>
                             <div class="gh-modal-corpo-alerta">
+                                <div id="gh-alerta-modal-inativar"></div>
                                 <input type="hidden" id="input-inativar-id-hospede">
                                 <p class="gh-modal-subtitulo mb-3">Tem certeza de que deseja inativar o cadastro de <strong id="nome-hospede-inativar"></strong>?</p>
                                 <div class="gh-aviso-preservacao">O hóspede ficará impedido de novos vínculos de hospedagem, mas todos os registros e histórico de estadias e financeiro permanecerão 100% preservados.</div>
