@@ -177,10 +177,18 @@
     border-radius: 50%;
     background: transparent;
     color: var(--ci-texto-suave);
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .ci-btn-info:hover {
     background: var(--ci-fundo-cinza);
+    color: var(--ci-primaria);
+}
+
+.ci-btn-info:focus-visible {
+    outline: 2px solid var(--ci-primaria);
+    outline-offset: 2px;
 }
 
 /* ---------- Botões ---------- */

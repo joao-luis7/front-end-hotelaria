@@ -12,6 +12,7 @@ window.checkIn = (function () {
     let termoBusca = '';
     let filtroTipo = 'TODOS';
     let feedback = null; // { tipo: 'sucesso' | 'erro', html }
+    let idQuartoPreSelecionado = null;
 
     const icone = {
         livre: '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6.5"/><path d="M5.5 8.2l1.8 1.8 3.2-3.6"/></svg>',
@@ -72,7 +73,7 @@ window.checkIn = (function () {
                 <div class="ci-card-diaria">Diária <strong>${moeda.format(Number(q.valorDiaria ?? 0))}</strong></div>
                 <div class="ci-card-acoes">
                     <button type="button" class="ci-btn ci-btn-iniciar" data-id="${Number(q.id)}">${icone.checkin} Iniciar check-in</button>
-                    <button type="button" class="ci-btn-info" aria-label="Detalhes do quarto ${escaparHtml(q.numero)}">${icone.info}</button>
+                    <button type="button" class="ci-btn-info" data-id="${Number(q.id)}" title="Ver ficha do quarto" aria-label="Detalhes do quarto ${escaparHtml(q.numero)}">${icone.info}</button>
                 </div>
             </article>
         `;
@@ -94,6 +95,45 @@ window.checkIn = (function () {
                 carregarQuartos();
             },
             aoConflito: () => carregarQuartos()
+        });
+    }
+
+    function abrirFichaQuarto(idQuarto) {
+        if (!idQuarto || typeof window.abrirFichaQuarto !== 'function') return;
+
+        window.abrirFichaQuarto(idQuarto, {
+            aoAlterarManutencao: (quartoAtualizado, quartoAnterior) => {
+                if (quartoAtualizado) {
+                    const numero = escaparHtml(quartoAtualizado.numero || quartoAnterior?.numero || idQuarto);
+                    feedback = {
+                        tipo: 'sucesso',
+                        html: `Quarto <strong>${numero}</strong> atualizado para <strong>Em Manutenção</strong> e removido da lista de disponíveis.`
+                    };
+                    renderizarFeedback();
+                }
+                carregarQuartos();
+            },
+            aoIniciarCheckIn: quartoDetalhe => {
+                const id = Number(quartoDetalhe?.id ?? idQuarto);
+                const quartoLista = quartos.find(q => Number(q.id) === id);
+                if (quartoLista) {
+                    abrirModal(id);
+                } else if (quartoDetalhe && window.checkInModal) {
+                    window.checkInModal.abrir(quartoDetalhe, {
+                        aoConfirmar: r => {
+                            feedback = {
+                                tipo: 'sucesso',
+                                html: `Check-in confirmado: quarto <strong>${escaparHtml(r.numeroQuarto)}</strong> agora ocupado por
+                                    <strong>${escaparHtml(r.nomeHospede)}</strong> — ${escaparHtml(r.quantidadeDiarias)} diária(s), total
+                                    ${moeda.format(Number(r.valorTotalDiarias ?? 0))}. <a href="#painel-quartos">Ver no Painel de Quartos</a>`
+                            };
+                            renderizarFeedback();
+                            carregarQuartos();
+                        },
+                        aoConflito: () => carregarQuartos()
+                    });
+                }
+            }
         });
     }
 
@@ -137,6 +177,10 @@ window.checkIn = (function () {
         area.querySelectorAll('.ci-btn-iniciar').forEach(b => {
             b.addEventListener('click', () => abrirModal(Number(b.dataset.id)));
         });
+
+        area.querySelectorAll('.ci-btn-info').forEach(b => {
+            b.addEventListener('click', () => abrirFichaQuarto(Number(b.dataset.id)));
+        });
     }
 
     async function carregarQuartos() {
@@ -154,6 +198,14 @@ window.checkIn = (function () {
             if (!existeTipo) filtroTipo = 'TODOS';
             renderizarFiltros();
             renderizarLista();
+
+            if (idQuartoPreSelecionado != null) {
+                const idPendente = idQuartoPreSelecionado;
+                idQuartoPreSelecionado = null;
+                if (quartos.some(q => Number(q.id) === idPendente)) {
+                    abrirModal(idPendente);
+                }
+            }
         }
     }
 
@@ -179,5 +231,13 @@ window.checkIn = (function () {
         carregarQuartos();
     }
 
-    return { renderizar: renderizarCheckIn };
+    function definirQuartoPreSelecionado(idQuarto) {
+        const idNumerico = Number(idQuarto);
+        idQuartoPreSelecionado = Number.isFinite(idNumerico) && idNumerico > 0 ? idNumerico : null;
+    }
+
+    return {
+        renderizar: renderizarCheckIn,
+        definirQuartoPreSelecionado
+    };
 })();
