@@ -175,6 +175,19 @@
         return Array.isArray(resposta) ? resposta : [];
     }
 
+    async function atualizar(id, dados) {
+        const payload = {
+            nomeCompleto: String(dados?.nomeCompleto ?? '').trim(),
+            telefone: sanitizarTelefone(dados?.telefone),
+            email: dados?.email && String(dados.email).trim() ? String(dados.email).trim() : null
+        };
+        return await global.apiClient.put(`/hospedes/${id}`, payload);
+    }
+
+    async function inativar(id) {
+        return await global.apiClient.patch(`/hospedes/${id}/inativar`);
+    }
+
     global.hospedeService = {
         sanitizarCpf,
         formatarCpf,
@@ -186,6 +199,8 @@
         validarDadosCadastro,
         cadastrar,
         buscarPorCpf,
-        listar
+        listar,
+        atualizar,
+        inativar
     };
 })(window);

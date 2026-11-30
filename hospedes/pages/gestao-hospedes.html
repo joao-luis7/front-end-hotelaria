@@ -154,4 +154,150 @@
         </div>
     </div>
 
+    <div
+        class="modal fade"
+        id="modal-edicao-hospede"
+        tabindex="-1"
+        aria-labelledby="titulo-modal-edicao-hospede"
+        aria-hidden="true"
+    >
+        <div class="modal-dialog modal-dialog-centered gh-modal-dialog">
+            <div class="modal-content gh-modal-content">
+                <div class="gh-modal-topo">
+                    <h3 class="modal-title gh-modal-titulo" id="titulo-modal-edicao-hospede">Editar hóspede</h3>
+                    <button type="button" class="gh-modal-fechar" id="gh-btn-fechar-modal-edicao" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+
+                <p class="gh-modal-subtitulo">Atualize os dados de contato do hóspede.</p>
+
+                <form id="form-edicao-hospede" class="gh-modal-form" novalidate>
+                    <div id="gh-alerta-modal-edicao"></div>
+                    <input type="hidden" id="input-editar-id-hospede">
+
+                    <div class="gh-campo-grupo">
+                        <label for="input-editar-cpf-hospede" class="gh-label">CPF</label>
+                        <input
+                            type="text"
+                            id="input-editar-cpf-hospede"
+                            class="gh-input gh-input-bloqueado"
+                            disabled
+                            readonly
+                        >
+                        <div class="gh-texto-bloqueado">
+                            O CPF não pode ser alterado após o cadastro.
+                        </div>
+                    </div>
+
+                    <div class="gh-campo-grupo">
+                        <label for="input-editar-nome-hospede" class="gh-label">NOME COMPLETO</label>
+                        <input
+                            type="text"
+                            id="input-editar-nome-hospede"
+                            name="nomeCompleto"
+                            class="gh-input"
+                            placeholder="Ex: Mariana Silva"
+                            maxlength="150"
+                            autocomplete="name"
+                            required
+                        >
+                        <div class="gh-erro-campo" id="erro-editar-nome-hospede"></div>
+                    </div>
+
+                    <div class="gh-campo-grupo">
+                        <label for="input-editar-telefone-hospede" class="gh-label">TELEFONE</label>
+                        <input
+                            type="tel"
+                            id="input-editar-telefone-hospede"
+                            name="telefone"
+                            class="gh-input"
+                            placeholder="(00) 00000-0000"
+                            maxlength="15"
+                            inputmode="tel"
+                            autocomplete="tel"
+                            required
+                        >
+                        <div class="gh-erro-campo" id="erro-editar-telefone-hospede"></div>
+                    </div>
+
+                    <div class="gh-campo-grupo">
+                        <label for="input-editar-email-hospede" class="gh-label">EMAIL</label>
+                        <input
+                            type="email"
+                            id="input-editar-email-hospede"
+                            name="email"
+                            class="gh-input"
+                            placeholder="usuario@gmail.com"
+                            maxlength="150"
+                            autocomplete="email"
+                            required
+                        >
+                        <div class="gh-erro-campo" id="erro-editar-email-hospede"></div>
+                    </div>
+
+                    <div class="gh-modal-footer">
+                        <button
+                            type="button"
+                            class="gh-btn-cancelar-modal"
+                            id="btn-cancelar-editar-hospede"
+                            data-bs-dismiss="modal"
+                        >
+                            Cancelar
+                        </button>
+                        <button
+                            type="submit"
+                            class="gh-btn-salvar-modal"
+                            id="btn-salvar-editar-hospede"
+                        >
+                            Salvar Alterações
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div
+        class="modal fade"
+        id="modal-inativar-hospede"
+        tabindex="-1"
+        aria-labelledby="titulo-modal-inativar-hospede"
+        aria-hidden="true"
+    >
+        <div class="modal-dialog modal-dialog-centered gh-modal-dialog">
+            <div class="modal-content gh-modal-content">
+                <div class="gh-modal-topo">
+                    <h3 class="modal-title gh-modal-titulo gh-titulo-perigo" id="titulo-modal-inativar-hospede">Inativar hóspede</h3>
+                    <button type="button" class="gh-modal-fechar" id="gh-btn-fechar-modal-inativar" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+
+                <div class="gh-modal-corpo-alerta">
+                    <input type="hidden" id="input-inativar-id-hospede">
+                    <p class="gh-modal-subtitulo mb-3">
+                        Tem certeza de que deseja inativar o cadastro de <strong id="nome-hospede-inativar"></strong>?
+                    </p>
+                    <div class="gh-aviso-preservacao">
+                        O hóspede ficará impedido de novos vínculos de hospedagem, mas todos os registros e histórico de estadias e financeiro permanecerão 100% preservados.
+                    </div>
+                </div>
+
+                <div class="gh-modal-footer">
+                    <button
+                        type="button"
+                        class="gh-btn-cancelar-modal"
+                        data-bs-dismiss="modal"
+                    >
+                        Cancelar
+                    </button>
+                    <button
+                        type="button"
+                        class="gh-btn-perigo-modal"
+                        id="btn-confirmar-inativar-hospede"
+                    >
+                        Inativar Hóspede
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
 </section>

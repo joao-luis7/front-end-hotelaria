@@ -633,6 +633,12 @@ window.gestaoHospedes = (function () {
 
         const btnFecharModal = document.getElementById('gh-btn-fechar-modal');
         if (btnFecharModal) btnFecharModal.innerHTML = iconeSvg.fechar;
+
+        const btnFecharEdicao = document.getElementById('gh-btn-fechar-modal-edicao');
+        if (btnFecharEdicao) btnFecharEdicao.innerHTML = iconeSvg.fechar;
+
+        const btnFecharInativar = document.getElementById('gh-btn-fechar-modal-inativar');
+        if (btnFecharInativar) btnFecharInativar.innerHTML = iconeSvg.fechar;
     }
 
     function configurarEventos() {
@@ -748,6 +754,250 @@ window.gestaoHospedes = (function () {
         const formCadastro = document.getElementById('form-cadastro-hospede');
         if (formCadastro) {
             formCadastro.addEventListener('submit', submeterCadastroHospede);
+        }
+
+        const containerTabela = document.getElementById('gh-conteudo-tabela');
+        if (containerTabela) {
+            containerTabela.addEventListener('click', (evento) => {
+                const btnAcao = evento.target.closest('button[data-acao]');
+                if (!btnAcao || btnAcao.disabled) return;
+
+                const acao = btnAcao.getAttribute('data-acao');
+                const id = btnAcao.getAttribute('data-id');
+
+                if (acao === 'editar-hospede') {
+                    abrirModalEdicao(id);
+                } else if (acao === 'inativar-hospede') {
+                    abrirModalInativacao(id);
+                }
+            });
+        }
+
+        const inputTelEdicao = document.getElementById('input-editar-telefone-hospede');
+        if (inputTelEdicao) {
+            inputTelEdicao.addEventListener('input', () => {
+                inputTelEdicao.value = window.hospedeService.formatarTelefone(inputTelEdicao.value);
+                inputTelEdicao.classList.remove('gh-input-invalido');
+                const erroTel = document.getElementById('erro-editar-telefone-hospede');
+                if (erroTel) erroTel.textContent = '';
+            });
+        }
+
+        const inputNomeEdicao = document.getElementById('input-editar-nome-hospede');
+        if (inputNomeEdicao) {
+            inputNomeEdicao.addEventListener('input', () => {
+                inputNomeEdicao.classList.remove('gh-input-invalido');
+                const erroNome = document.getElementById('erro-editar-nome-hospede');
+                if (erroNome) erroNome.textContent = '';
+            });
+        }
+
+        const inputEmailEdicao = document.getElementById('input-editar-email-hospede');
+        if (inputEmailEdicao) {
+            inputEmailEdicao.addEventListener('input', () => {
+                inputEmailEdicao.classList.remove('gh-input-invalido');
+                const erroEmail = document.getElementById('erro-editar-email-hospede');
+                if (erroEmail) erroEmail.textContent = '';
+            });
+        }
+
+        const formEdicao = document.getElementById('form-edicao-hospede');
+        if (formEdicao) {
+            formEdicao.addEventListener('submit', submeterEdicaoHospede);
+        }
+
+        const btnConfirmarInativar = document.getElementById('btn-confirmar-inativar-hospede');
+        if (btnConfirmarInativar) {
+            btnConfirmarInativar.addEventListener('click', confirmarInativacaoHospede);
+        }
+    }
+
+    function abrirModalEdicao(id) {
+        const hospede = hospedesCarregados.find(h => Number(h.id) === Number(id));
+        if (!hospede) return;
+
+        const alertaEl = document.getElementById('gh-alerta-modal-edicao');
+        if (alertaEl) alertaEl.innerHTML = '';
+
+        const erroNome = document.getElementById('erro-editar-nome-hospede');
+        const erroTel = document.getElementById('erro-editar-telefone-hospede');
+        const erroEmail = document.getElementById('erro-editar-email-hospede');
+        if (erroNome) erroNome.textContent = '';
+        if (erroTel) erroTel.textContent = '';
+        if (erroEmail) erroEmail.textContent = '';
+
+        const inputId = document.getElementById('input-editar-id-hospede');
+        const inputCpf = document.getElementById('input-editar-cpf-hospede');
+        const inputNome = document.getElementById('input-editar-nome-hospede');
+        const inputTel = document.getElementById('input-editar-telefone-hospede');
+        const inputEmail = document.getElementById('input-editar-email-hospede');
+
+        if (inputId) inputId.value = hospede.id;
+        if (inputCpf) inputCpf.value = window.hospedeService.formatarCpf(hospede.cpf);
+        if (inputNome) {
+            inputNome.value = hospede.nomeCompleto || hospede.nome || '';
+            inputNome.classList.remove('gh-input-invalido');
+        }
+        if (inputTel) {
+            inputTel.value = window.hospedeService.formatarTelefone(hospede.telefone);
+            inputTel.classList.remove('gh-input-invalido');
+        }
+        if (inputEmail) {
+            inputEmail.value = hospede.email || '';
+            inputEmail.classList.remove('gh-input-invalido');
+        }
+
+        const modalEl = document.getElementById('modal-edicao-hospede');
+        if (modalEl && window.bootstrap) {
+            window.bootstrap.Modal.getOrCreateInstance(modalEl).show();
+        }
+    }
+
+    async function submeterEdicaoHospede(evento) {
+        evento.preventDefault();
+        const inputId = document.getElementById('input-editar-id-hospede');
+        const inputNome = document.getElementById('input-editar-nome-hospede');
+        const inputTel = document.getElementById('input-editar-telefone-hospede');
+        const inputEmail = document.getElementById('input-editar-email-hospede');
+
+        const id = inputId ? inputId.value : null;
+        const nomeCompleto = inputNome ? inputNome.value.trim() : '';
+        const telefone = inputTel ? inputTel.value.trim() : '';
+        const email = inputEmail ? inputEmail.value.trim() : '';
+
+        let valido = true;
+        if (!nomeCompleto) {
+            if (inputNome) inputNome.classList.add('gh-input-invalido');
+            const erroNome = document.getElementById('erro-editar-nome-hospede');
+            if (erroNome) erroNome.textContent = 'O nome completo é obrigatório.';
+            valido = false;
+        }
+        if (!telefone) {
+            if (inputTel) inputTel.classList.add('gh-input-invalido');
+            const erroTel = document.getElementById('erro-editar-telefone-hospede');
+            if (erroTel) erroTel.textContent = 'O telefone é obrigatório.';
+            valido = false;
+        }
+        if (!email) {
+            if (inputEmail) inputEmail.classList.add('gh-input-invalido');
+            const erroEmail = document.getElementById('erro-editar-email-hospede');
+            if (erroEmail) erroEmail.textContent = 'O e-mail é obrigatório.';
+            valido = false;
+        } else if (!window.hospedeService.validarEmail(email)) {
+            if (inputEmail) inputEmail.classList.add('gh-input-invalido');
+            const erroEmail = document.getElementById('erro-editar-email-hospede');
+            if (erroEmail) erroEmail.textContent = 'Formato de e-mail inválido.';
+            valido = false;
+        }
+
+        if (!valido) return;
+
+        const btnSalvar = document.getElementById('btn-salvar-editar-hospede');
+        if (btnSalvar) {
+            btnSalvar.disabled = true;
+            btnSalvar.textContent = 'Salvando...';
+        }
+
+        try {
+            const resposta = await window.hospedeService.atualizar(id, {
+                nomeCompleto,
+                telefone,
+                email
+            });
+
+            const index = hospedesCarregados.findIndex(h => Number(h.id) === Number(id));
+            if (index >= 0) {
+                hospedesCarregados[index] = Object.assign({}, hospedesCarregados[index], resposta || {
+                    nomeCompleto,
+                    telefone,
+                    email
+                });
+            }
+
+            const modalEl = document.getElementById('modal-edicao-hospede');
+            if (modalEl && window.bootstrap) {
+                window.bootstrap.Modal.getOrCreateInstance(modalEl).hide();
+            }
+
+            feedbackTopo = {
+                tipo: 'sucesso',
+                mensagem: `Dados do hóspede "${nomeCompleto}" atualizados com sucesso!`
+            };
+            renderizarFeedbackTopo();
+            renderizarConteudoTabela();
+        } catch (erro) {
+            const alertaEl = document.getElementById('gh-alerta-modal-edicao');
+            if (alertaEl) {
+                alertaEl.innerHTML = `<div class="gh-alerta gh-alerta-erro mb-3">${escaparHtml(erro.message || 'Erro ao atualizar dados do hóspede.')}</div>`;
+            }
+        } finally {
+            if (btnSalvar) {
+                btnSalvar.disabled = false;
+                btnSalvar.textContent = 'Salvar Alterações';
+            }
+        }
+    }
+
+    function abrirModalInativacao(id) {
+        const hospede = hospedesCarregados.find(h => Number(h.id) === Number(id));
+        if (!hospede) return;
+
+        const inputId = document.getElementById('input-inativar-id-hospede');
+        const elNome = document.getElementById('nome-hospede-inativar');
+
+        if (inputId) inputId.value = hospede.id;
+        if (elNome) elNome.textContent = hospede.nomeCompleto || hospede.nome || '';
+
+        const modalEl = document.getElementById('modal-inativar-hospede');
+        if (modalEl && window.bootstrap) {
+            window.bootstrap.Modal.getOrCreateInstance(modalEl).show();
+        }
+    }
+
+    async function confirmarInativacaoHospede() {
+        const inputId = document.getElementById('input-inativar-id-hospede');
+        const id = inputId ? inputId.value : null;
+        if (!id) return;
+
+        const btnConfirmar = document.getElementById('btn-confirmar-inativar-hospede');
+        if (btnConfirmar) {
+            btnConfirmar.disabled = true;
+            btnConfirmar.textContent = 'Inativando...';
+        }
+
+        try {
+            const resposta = await window.hospedeService.inativar(id);
+
+            const index = hospedesCarregados.findIndex(h => Number(h.id) === Number(id));
+            if (index >= 0) {
+                hospedesCarregados[index].ativo = false;
+                if (resposta && typeof resposta.ativo !== 'undefined') {
+                    hospedesCarregados[index] = Object.assign({}, hospedesCarregados[index], resposta);
+                }
+            }
+
+            const modalEl = document.getElementById('modal-inativar-hospede');
+            if (modalEl && window.bootstrap) {
+                window.bootstrap.Modal.getOrCreateInstance(modalEl).hide();
+            }
+
+            feedbackTopo = {
+                tipo: 'sucesso',
+                mensagem: 'Hóspede inativado com sucesso. Histórico mantido intacto.'
+            };
+            renderizarFeedbackTopo();
+            renderizarConteudoTabela();
+        } catch (erro) {
+            feedbackTopo = {
+                tipo: 'erro',
+                mensagem: erro.message || 'Erro ao inativar hóspede.'
+            };
+            renderizarFeedbackTopo();
+        } finally {
+            if (btnConfirmar) {
+                btnConfirmar.disabled = false;
+                btnConfirmar.textContent = 'Inativar Hóspede';
+            }
         }
     }
 

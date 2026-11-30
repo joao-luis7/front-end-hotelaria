@@ -720,3 +720,64 @@
         padding: 12px 16px;
     }
 }
+
+.gh-input-bloqueado {
+    background: #F1F5F9 !important;
+    color: #64748B !important;
+    cursor: not-allowed !important;
+    border-color: #CBD5E1 !important;
+}
+
+.gh-texto-bloqueado {
+    font-size: 11px;
+    color: #64748B;
+    margin-top: 4px;
+}
+
+.gh-titulo-perigo {
+    color: var(--gh-erro);
+}
+
+.gh-modal-corpo-alerta {
+    width: 100%;
+    padding: 16px 0 0 0;
+}
+
+.gh-aviso-preservacao {
+    background: #FFFBEB;
+    border: 1px solid #FDE68A;
+    color: #92400E;
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 13px;
+    line-height: 18px;
+}
+
+.gh-btn-perigo-modal {
+    box-sizing: border-box;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    padding: 8px 20px;
+    min-width: 120px;
+    height: 36px;
+    background: var(--gh-erro);
+    border: none;
+    border-radius: 8px;
+    font-family: 'Inter', sans-serif;
+    font-weight: 500;
+    font-size: 14px;
+    line-height: 20px;
+    color: #FFFFFF;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.gh-btn-perigo-modal:hover {
+    background: #991B1B;
+}
+
+.gh-btn-perigo-modal:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}

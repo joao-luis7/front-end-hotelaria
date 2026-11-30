@@ -97,6 +97,13 @@
             });
         },
 
+        put(caminho, corpo) {
+            return requisitar(caminho, {
+                method: 'PUT',
+                body: serializarCorpo(corpo)
+            });
+        },
+
         /**
          * Executa uma requisição PATCH com corpo JSON.
          * @param {string} caminho
