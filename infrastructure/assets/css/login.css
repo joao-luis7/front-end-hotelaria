@@ -1,0 +1,81 @@
+/* Tela de login (PB-30) - reaproveita gh-input, gh-label, gh-btn e gh-alerta */
+
+.login-tela {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: #F4F3EF;
+}
+
+.login-tela[hidden],
+#app-layout[hidden] {
+    display: none !important;
+}
+
+.login-cartao {
+    width: 100%;
+    max-width: 380px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 32px 28px;
+    background: #FFFFFF;
+    border: 1px solid #C2C7CD;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(15, 54, 78, 0.08);
+}
+
+.login-marca {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.login-titulo {
+    margin: 0;
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 22px;
+    color: #191C1E;
+}
+
+.login-subtitulo {
+    margin: 0;
+    font-size: 14px;
+    color: #42474D;
+}
+
+.login-cartao .gh-alerta {
+    margin-bottom: 0;
+}
+
+.login-botao {
+    width: 100%;
+    margin-top: 4px;
+}
+
+/* Botão Sair no rodapé da sidebar */
+.sidebar-sair {
+    width: 100%;
+    margin-top: 8px;
+    padding: 6px 8px;
+    border: 1px solid #C2C7CD;
+    border-radius: 8px;
+    background: transparent;
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    color: #42474D;
+    cursor: pointer;
+}
+
+.sidebar-sair:hover {
+    background: #ECEEF1;
+    color: #191C1E;
+}
+
+.sidebar-nav-item[hidden] {
+    display: none;
+}
