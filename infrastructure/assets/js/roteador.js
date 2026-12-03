@@ -175,6 +175,14 @@ const rotas = {
             </section>
         `
     },
+    'produtos': {
+        titulo: 'Catálogo',
+        desenvolvido: true,
+        perfisPermitidos: ['Recepcionista', 'Dono'],
+        // A página é montada por catalogo-produtos.js (sem HTML separado nem template duplicado)
+        templateFallback: '',
+        aoRenderizar: () => window.catalogoProdutos && window.catalogoProdutos.renderizar()
+    },
     'pedidos': {
         titulo: 'Pedidos',
         desenvolvido: false
