@@ -183,6 +183,14 @@ const rotas = {
         templateFallback: '',
         aoRenderizar: () => window.catalogoProdutos && window.catalogoProdutos.renderizar()
     },
+    'equipe': {
+        titulo: 'Equipe',
+        desenvolvido: true,
+        perfisPermitidos: ['Dono'],
+        // Painel Admin (PB-33): montado por gestao-equipe.js
+        templateFallback: '',
+        aoRenderizar: () => window.gestaoEquipe && window.gestaoEquipe.renderizar()
+    },
     'pedidos': {
         titulo: 'Pedidos',
         desenvolvido: false
@@ -321,7 +329,7 @@ class Roteador {
                     <div>
                         <h5 class="alert-heading mb-1 text-dark">403 - Acesso Não Autorizado</h5>
                         <p class="mb-0 text-secondary">
-                            Esta página é restrita apenas aos perfis de Dono e Recepcionista.
+                            Seu perfil não tem permissão para acessar esta página.
                         </p>
                     </div>
                 </div>

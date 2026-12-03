@@ -16,13 +16,12 @@
         const sufixo = caminho.startsWith('/') ? caminho : `/${caminho}`;
         const url = `${BASE_URL}${sufixo}`;
 
-        const perfil = (global.sessaoUsuario && typeof global.sessaoUsuario.obterPerfil === 'function')
-            ? global.sessaoUsuario.obterPerfil()
-            : (global.localStorage && global.localStorage.getItem('usuario_perfil'));
+        // Token da sessão (PB-30): o back valida a sessão e o perfil a partir dele
+        const token = global.sessaoUsuario ? global.sessaoUsuario.obterToken() : null;
 
         const cabecalhos = Object.assign(
             { Accept: 'application/json' },
-            perfil ? { 'X-User-Role': perfil } : {},
+            token ? { Authorization: `Bearer ${token}` } : {},
             opcoes.body !== undefined ? { 'Content-Type': 'application/json' } : {},
             opcoes.headers || {}
         );
@@ -44,13 +43,20 @@
             const dadosErro = await resposta.json().catch(() => null);
             const mensagemApi = dadosErro && (dadosErro.mensagem || dadosErro.message || dadosErro.erro);
 
-            let mensagem;
-            if (resposta.status === 401) {
-                mensagem = 'Sessão não autenticada (401).';
-            } else if (resposta.status === 403) {
-                mensagem = 'Acesso negado para o perfil atual (403).';
-            } else {
-                mensagem = mensagemApi || `Erro ao comunicar com o servidor (HTTP ${resposta.status}).`;
+            // 401 fora do login = sessão inválida ou expirada: volta para a tela de login
+            if (resposta.status === 401 && sufixo !== '/auth/login' && global.sessaoUsuario) {
+                global.sessaoUsuario.expirar();
+            }
+
+            let mensagem = mensagemApi;
+            if (!mensagem) {
+                if (resposta.status === 401) {
+                    mensagem = 'Sessão não autenticada (401).';
+                } else if (resposta.status === 403) {
+                    mensagem = 'Acesso negado para o perfil atual (403).';
+                } else {
+                    mensagem = `Erro ao comunicar com o servidor (HTTP ${resposta.status}).`;
+                }
             }
 
             const erroHttp = new Error(mensagem);
