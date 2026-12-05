@@ -24,6 +24,7 @@ window.fichaQuartoModal = (function () {
         manutencao: '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 2.5a3.5 3.5 0 0 0-3.3 4.7L2.5 12a1.4 1.4 0 0 0 2 2l4.8-4.7a3.5 3.5 0 0 0 4.7-3.3l-2 2-1.8-.5-.5-1.8z"/></svg>',
         bloqueado: '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="7" width="9" height="6.5" rx="1.2"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>',
         checkin: '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2.5h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-3M2 8h8M7.5 5.2L10.3 8l-2.8 2.8"/></svg>',
+        editar: '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11.3 2.3a1.5 1.5 0 0 1 2.1 2.1L5 12.8l-3 .7.7-3 8.6-8.2z"/></svg>',
         info: '<svg width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.2V11M8 5v.01"/></svg>',
         quartoFoto: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6"/><path d="M3 14h18"/><path d="M5 10V7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3"/></svg>',
         wifi: '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6.2a9 9 0 0 1 12 0"/><path d="M4.5 8.8a5.5 5.5 0 0 1 7 0"/><path d="M7 11.4a2 2 0 0 1 2 0"/><circle cx="8" cy="13.2" r="0.6" fill="currentColor"/></svg>',
@@ -177,6 +178,22 @@ window.fichaQuartoModal = (function () {
             ? ' disabled aria-disabled="true"'
             : '';
 
+        const podeEditar = Boolean(
+            window.quartoService &&
+            typeof window.quartoService.ehPerfilDono === 'function' &&
+            window.quartoService.ehPerfilDono() &&
+            window.quartoFormModal
+        );
+
+        const botaoEditarHtml = podeEditar
+            ? `
+                <button type="button" class="fq-btn-editar" id="fq-btn-editar"${alterandoManutencao ? ' disabled' : ''}>
+                    ${icones.editar}
+                    <span>Editar quarto</span>
+                </button>
+            `
+            : '';
+
         const botaoCheckInHtml = estaDisponivel
             ? `
                 <button type="button" class="fq-btn-checkin" id="fq-btn-iniciar-checkin"${alterandoManutencao ? ' disabled' : ''}>
@@ -187,6 +204,7 @@ window.fichaQuartoModal = (function () {
             : '';
 
         areaAcoes.innerHTML = `
+            ${botaoEditarHtml}
             <button
                 type="button"
                 class="fq-btn-manutencao"
@@ -198,6 +216,11 @@ window.fichaQuartoModal = (function () {
             </button>
             ${botaoCheckInHtml}
         `;
+
+        const btnEditar = document.getElementById('fq-btn-editar');
+        if (btnEditar && podeEditar) {
+            btnEditar.addEventListener('click', executarEditarQuarto);
+        }
 
         const btnManutencao = document.getElementById('fq-btn-manutencao');
         if (btnManutencao && !estaOcupado) {
@@ -404,6 +427,32 @@ window.fichaQuartoModal = (function () {
                 }
             }
         }
+    }
+
+    function executarEditarQuarto() {
+        if (!quartoDetalhe || alterandoManutencao || !window.quartoFormModal) return;
+
+        const quartoSelecionado = quartoDetalhe;
+        const callbackEditar = callbacks.aoEditarQuarto;
+
+        acaoAposFechar = () => {
+            if (typeof callbackEditar === 'function') {
+                callbackEditar(quartoSelecionado);
+                return;
+            }
+            window.quartoFormModal.abrirEdicao(quartoSelecionado.id, {
+                aoSalvar: () => {
+                    if (window.painelQuartos && typeof window.painelQuartos.recarregar === 'function') {
+                        window.painelQuartos.recarregar();
+                    }
+                    if (window.checkIn && typeof window.checkIn.renderizar === 'function' && window.location.hash === '#check-in') {
+                        window.checkIn.renderizar();
+                    }
+                }
+            });
+        };
+
+        fechar();
     }
 
     function executarIniciarCheckIn() {

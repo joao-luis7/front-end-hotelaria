@@ -520,6 +520,36 @@ body.fq-modal-aberto .modal-backdrop.show {
     background: #E9ECEF;
 }
 
+.fq-btn-editar {
+    box-sizing: border-box;
+    display: inline-flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    padding: 10px 14px;
+    gap: 6px;
+    height: 38px;
+    background: #FFFFFF;
+    border: 1px solid var(--fq-borda);
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 12px;
+    line-height: 16px;
+    letter-spacing: 0.24px;
+    color: var(--fq-azul-profundo);
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.fq-btn-editar:hover:not(:disabled) {
+    background: #E9ECEF;
+}
+
+.fq-btn-editar:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
 .fq-btn-manutencao {
     box-sizing: border-box;
     display: inline-flex;
@@ -661,6 +691,7 @@ body.fq-modal-aberto .modal-backdrop.show {
     }
 
     .fq-btn-fechar,
+    .fq-btn-editar,
     .fq-btn-manutencao,
     .fq-btn-checkin {
         width: 100%;
