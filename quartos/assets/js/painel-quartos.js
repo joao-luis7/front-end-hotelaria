@@ -39,8 +39,14 @@ const iconeSvg = {
     bloqueado: '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="7" width="9" height="6.5" rx="1.2"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>',
     checkin: '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2.5h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-3M2 8h8M7.5 5.2L10.3 8l-2.8 2.8"/></svg>',
     ver: '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z"/><circle cx="8" cy="8" r="2"/></svg>',
-    info: '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.2V11M8 5v.01"/></svg>'
+    info: '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.2V11M8 5v.01"/></svg>',
+    editar: '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11.3 2.3a1.5 1.5 0 0 1 2.1 2.1L5 12.8l-3 .7.7-3 8.6-8.2z"/></svg>',
+    mais: '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 1.5V10.5M1.5 6H10.5"/></svg>'
 };
+
+function ehPerfilDono() {
+    return Boolean(window.quartoService && typeof window.quartoService.ehPerfilDono === 'function' && window.quartoService.ehPerfilDono());
+}
 
 function escaparHtml(valor) {
     return String(valor ?? '')
@@ -75,7 +81,9 @@ function montarCard(quarto) {
         icone: 'info'
     };
     const rotuloTipo = escaparHtml(
-        (window.reservaService && window.reservaService.rotularTipoQuarto(quarto.tipo)) || quarto.tipo
+        (window.quartoService && window.quartoService.rotularTipoQuarto(quarto.tipo)) ||
+        (window.reservaService && window.reservaService.rotularTipoQuarto(quarto.tipo)) ||
+        quarto.tipo
     );
     const diariaFormatada = formatadorMoeda.format(Number(quarto.valorDiaria ?? 0));
     const numeroSeguro = escaparHtml(quarto.numero);
@@ -88,29 +96,36 @@ function montarCard(quarto) {
     const idQuarto = Number(quarto.id);
     const atualizando = idsEmAtualizacao.has(idQuarto);
     const atributoDisabled = atualizando ? ' disabled' : '';
+    const botaoEditarHtml = ehPerfilDono()
+        ? `<button type="button" class="pq-btn pq-btn-editar" data-acao="editar-quarto" data-id="${idQuarto}" title="Editar quarto" aria-label="Editar quarto ${numeroSeguro}"${atributoDisabled}>${iconeSvg.editar}</button>`
+        : '';
 
     let acoes = '';
     if (quarto.status === 'DISPONIVEL') {
         acoes = `
             <button type="button" class="pq-btn pq-btn-primario" data-acao="abrir-checkin" data-id="${idQuarto}"${atributoDisabled}>${iconeSvg.checkin} Check-in</button>
             <button type="button" class="pq-btn pq-btn-manutencao" data-acao="alternar-manutencao" data-id="${idQuarto}" title="Colocar em manutenção" aria-label="Colocar quarto ${numeroSeguro} em manutenção"${atributoDisabled}>${iconeSvg.manutencao}</button>
+            ${botaoEditarHtml}
             <button type="button" class="pq-btn pq-btn-info" data-acao="abrir-ficha-quarto" data-id="${idQuarto}" title="Ver ficha do quarto" aria-label="Detalhes do quarto ${numeroSeguro}"${atributoDisabled}>${iconeSvg.info}</button>
         `;
     } else if (quarto.status === 'OCUPADO') {
         acoes = `
             <button type="button" class="pq-btn pq-btn-contorno">${iconeSvg.ver} Ver quarto</button>
+            ${botaoEditarHtml}
             <button type="button" class="pq-btn pq-btn-info" data-acao="abrir-ficha-quarto" data-id="${idQuarto}" title="Ver ficha do quarto" aria-label="Detalhes do quarto ${numeroSeguro}"${atributoDisabled}>${iconeSvg.info}</button>
         `;
     } else if (quarto.status === 'MANUTENCAO') {
         const textoBotao = atualizando ? 'Liberando...' : `${iconeSvg.livre} Liberar Quarto`;
         acoes = `
             <button type="button" class="pq-btn pq-btn-contorno pq-btn-liberar" data-acao="alternar-manutencao" data-id="${idQuarto}" aria-label="Liberar quarto ${numeroSeguro}"${atributoDisabled}>${textoBotao}</button>
+            ${botaoEditarHtml}
             <button type="button" class="pq-btn pq-btn-info" data-acao="abrir-ficha-quarto" data-id="${idQuarto}" title="Ver ficha do quarto" aria-label="Detalhes do quarto ${numeroSeguro}"${atributoDisabled}>${iconeSvg.info}</button>
         `;
     } else {
-        // BLOQUEADO permite consulta da ficha do quarto pelo ícone (i)
+        // BLOQUEADO permite consulta da ficha do quarto pelo ícone (i) e edição pelo Dono
         acoes = `
             <span class="pq-sem-acoes">Sem ações disponíveis</span>
+            ${botaoEditarHtml}
             <button type="button" class="pq-btn pq-btn-info" data-acao="abrir-ficha-quarto" data-id="${idQuarto}" title="Ver ficha do quarto" aria-label="Detalhes do quarto ${numeroSeguro}"${atributoDisabled}>${iconeSvg.info}</button>
         `;
     }
@@ -133,10 +148,14 @@ function montarCard(quarto) {
 
 function montarConteudoQuartos(quartosFiltrados) {
     if (quartos.length === 0) {
+        const botaoVazioHtml = ehPerfilDono()
+            ? `<button type="button" class="pq-btn-novo-quarto mt-2" data-acao="novo-quarto">${iconeSvg.mais} <span>Novo quarto</span></button>`
+            : '';
         return `
             <div class="pq-estado">
                 <div class="pq-estado-titulo">Nenhum quarto encontrado no sistema.</div>
                 <div class="pq-estado-texto">Não há quartos cadastrados na base de dados no momento.</div>
+                ${botaoVazioHtml}
             </div>
         `;
     }
@@ -201,7 +220,20 @@ function montarPainel() {
         `
         : '';
 
+    const barraAdminHtml = ehPerfilDono()
+        ? `
+            <div class="pq-barra-admin">
+                <div class="pq-barra-admin-texto">Gestão de inventário e tarifas dos quartos</div>
+                <button type="button" class="pq-btn-novo-quarto" id="pq-btn-novo-quarto" data-acao="novo-quarto">
+                    ${iconeSvg.mais}
+                    <span>Novo quarto</span>
+                </button>
+            </div>
+        `
+        : '';
+
     area.innerHTML = `
+        ${barraAdminHtml}
         ${alertaHtml}
         <div class="pq-contadores">
             ${montarContador('total', 'TOTAL', contadores.total)}
@@ -254,6 +286,16 @@ function montarPainel() {
             abrirFichaQuarto(Number(botao.dataset.id));
         });
     });
+
+    area.querySelectorAll('[data-acao="novo-quarto"]').forEach(botao => {
+        botao.addEventListener('click', abrirCadastroQuarto);
+    });
+
+    area.querySelectorAll('[data-acao="editar-quarto"]').forEach(botao => {
+        botao.addEventListener('click', () => {
+            abrirEdicaoQuarto(Number(botao.dataset.id));
+        });
+    });
 }
 
 function recalcularContadores() {
@@ -286,6 +328,30 @@ function abrirCheckIn(idQuarto) {
     });
 }
 
+function aoSalvarQuarto(quartoSalvo, meta = {}) {
+    if (quartoSalvo) {
+        const numero = escaparHtml(quartoSalvo.numero || '');
+        const acao = meta.modo === 'edicao' ? 'atualizado' : 'cadastrado';
+        alertaPainel = {
+            tipo: 'sucesso',
+            html: `Quarto <strong>${numero}</strong> ${acao} com sucesso.`
+        };
+    }
+    carregarPainel();
+}
+
+function abrirCadastroQuarto() {
+    if (!ehPerfilDono() || !window.quartoFormModal) return;
+    alertaPainel = null;
+    window.quartoFormModal.abrirCadastro({ aoSalvar: aoSalvarQuarto });
+}
+
+function abrirEdicaoQuarto(idQuarto) {
+    if (!ehPerfilDono() || !idQuarto || idsEmAtualizacao.has(idQuarto) || !window.quartoFormModal) return;
+    alertaPainel = null;
+    window.quartoFormModal.abrirEdicao(idQuarto, { aoSalvar: aoSalvarQuarto });
+}
+
 function abrirFichaQuarto(idQuarto) {
     if (!idQuarto || idsEmAtualizacao.has(idQuarto) || typeof window.abrirFichaQuarto !== 'function') return;
 
@@ -306,6 +372,11 @@ function abrirFichaQuarto(idQuarto) {
                 window.checkIn.definirQuartoPreSelecionado(quartoDetalhe.id);
             }
             window.location.hash = '#check-in';
+        },
+        aoEditarQuarto: quartoDetalhe => {
+            if (quartoDetalhe?.id) {
+                abrirEdicaoQuarto(quartoDetalhe.id);
+            }
         }
     });
 }
@@ -373,7 +444,9 @@ function renderizarPainelQuartos() {
 return {
     renderizar: renderizarPainelQuartos,
     recarregar: carregarPainel,
-    abrirFichaQuarto
+    abrirFichaQuarto,
+    abrirCadastroQuarto,
+    abrirEdicaoQuarto
 };
 
 })();

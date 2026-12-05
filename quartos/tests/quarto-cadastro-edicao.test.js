@@ -817,3 +817,118 @@ test('quarto-form-modal: bloqueia salvar na edição se comodidades falharem e q
     assert.match(env.documentMock.getElementById('qf-alerta-modal').textContent, /Recarregue as comodidades/i);
 });
 
+test('painel-quartos: exibe + Novo quarto e botão editar apenas para Dono, preservando sigilo e contadores', async () => {
+    const painelDados = {
+        contadores: { total: 3, livres: 1, ocupados: 1, manutencao: 1 },
+        quartos: [
+            { id: 1, numero: '101', tipo: 'SOLTEIRO', status: 'DISPONIVEL', valorDiaria: 150, hospedeAtual: 'VazamentoProibido' },
+            { id: 2, numero: '102', tipo: 'CASAL_LUXO', status: 'OCUPADO', valorDiaria: 320, hospedeAtual: 'Carlos Mendes' },
+            { id: 3, numero: '104', tipo: 'CASAL_STANDARD', status: 'MANUTENCAO', valorDiaria: 220, hospedeAtual: null }
+        ]
+    };
+
+    const envDono = criarAmbienteDom({
+        perfil: 'Dono',
+        apiClient: {
+            get: async (rota) => (rota === '/quartos/painel' ? painelDados : [])
+        }
+    });
+
+    const viewDono = new envDono.documentMock.body.constructor('section');
+    viewDono.id = 'painel-quartos-view';
+    envDono.documentMock.body.appendChild(viewDono);
+
+    carregarScriptNoContexto('quartos/assets/js/painel-quartos.js', envDono.contexto);
+    envDono.windowMock.painelQuartos.renderizar();
+    await flushMicrotasks();
+
+    assert.ok(envDono.documentMock.getElementById('pq-btn-novo-quarto'));
+    assert.equal(envDono.documentMock.querySelectorAll('[data-acao="editar-quarto"]').length, 3);
+    assert.equal(viewDono.innerHTML.includes('VazamentoProibido'), false);
+    assert.equal(viewDono.innerHTML.includes('Carlos Mendes'), true);
+
+    // Filtra por OCUPADO: os 4 contadores do topo permanecem inalterados
+    const filtroOcupado = envDono.documentMock.querySelector('[data-filtro="OCUPADO"]');
+    filtroOcupado.click();
+    const numerosContadores = envDono.documentMock.querySelectorAll('.pq-contador-numero').map(el => el.textContent);
+    assert.deepEqual(numerosContadores, ['3', '1', '1', '1']);
+    assert.equal(envDono.documentMock.querySelectorAll('.pq-card').length, 1);
+
+    // Recepcionista não vê botões administrativos de cadastro ou edição
+    const envRecep = criarAmbienteDom({
+        perfil: 'Recepcionista',
+        apiClient: {
+            get: async (rota) => (rota === '/quartos/painel' ? painelDados : [])
+        }
+    });
+    const viewRecep = new envRecep.documentMock.body.constructor('section');
+    viewRecep.id = 'painel-quartos-view';
+    envRecep.documentMock.body.appendChild(viewRecep);
+
+    carregarScriptNoContexto('quartos/assets/js/painel-quartos.js', envRecep.contexto);
+    envRecep.windowMock.painelQuartos.renderizar();
+    await flushMicrotasks();
+
+    assert.equal(envRecep.documentMock.getElementById('pq-btn-novo-quarto'), null);
+    assert.equal(envRecep.documentMock.querySelectorAll('[data-acao="editar-quarto"]').length, 0);
+});
+
+test('ficha-quarto-modal: renderiza Editar quarto apenas para Dono (inclusive OCUPADO) e abre edição após fechar', async () => {
+    const detalheOcupado = {
+        id: 2,
+        numero: '102',
+        andar: 1,
+        tipo: 'CASAL_LUXO',
+        status: 'OCUPADO',
+        tipoAcesso: 'CARTAO',
+        valorDiaria: 320,
+        capacidade: 2,
+        fotoUrl: null,
+        observacoesInternas: null,
+        hospedeAtual: 'Carlos Mendes',
+        camas: ['1x Cama de Casal'],
+        comodidades: ['Wi-Fi']
+    };
+
+    const envDono = criarAmbienteDom({
+        perfil: 'Dono',
+        apiClient: {
+            get: async (rota) => {
+                if (rota === '/quartos/2') return detalheOcupado;
+                if (rota === '/comodidades') return [{ id: 1, nome: 'Wi-Fi' }];
+                return [];
+            }
+        }
+    });
+    carregarScriptNoContexto('quartos/assets/js/ficha-quarto-modal.js', envDono.contexto);
+
+    let idEditado = null;
+    envDono.windowMock.abrirFichaQuarto(2, {
+        aoEditarQuarto: (quarto) => {
+            idEditado = quarto.id;
+        }
+    });
+    await flushMicrotasks();
+
+    const btnEditarDono = envDono.documentMock.getElementById('fq-btn-editar');
+    assert.ok(btnEditarDono);
+    btnEditarDono.click();
+    assert.equal(idEditado, 2);
+    assert.equal(envDono.documentMock.getElementById('modal-ficha-quarto').classList.contains('show'), false);
+
+    // Recepcionista não vê botão Editar quarto na Ficha
+    const envRecep = criarAmbienteDom({
+        perfil: 'Recepcionista',
+        apiClient: {
+            get: async () => detalheOcupado
+        }
+    });
+    carregarScriptNoContexto('quartos/assets/js/ficha-quarto-modal.js', envRecep.contexto);
+
+    envRecep.windowMock.abrirFichaQuarto(2);
+    await flushMicrotasks();
+
+    assert.equal(envRecep.documentMock.getElementById('fq-btn-editar'), null);
+});
+
+

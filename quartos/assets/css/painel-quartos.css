@@ -30,6 +30,43 @@
     padding: 0;
 }
 
+/* ---------- Barra Administrativa (Dono - PB-34) ---------- */
+.pq-barra-admin {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+}
+
+.pq-barra-admin-texto {
+    font-size: 13px;
+    color: #42474D;
+}
+
+.pq-btn-novo-quarto {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 40px;
+    padding: 0 18px;
+    background: var(--pq-escuro);
+    border: 1px solid var(--pq-escuro);
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #FFFFFF;
+    cursor: pointer;
+    box-shadow: 0px 1px 2px rgba(0, 0, 0, 0.05);
+    transition: background-color 0.15s ease;
+}
+
+.pq-btn-novo-quarto:hover {
+    background: #0A2536;
+}
+
 /* ---------- Contadores ---------- */
 .pq-contadores {
     display: grid;
@@ -199,7 +236,7 @@
 .pq-card-acoes {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
     margin-top: auto;
     padding-top: 12px;
     border-top: 1px solid #ECEEF1;
@@ -237,11 +274,13 @@
     align-items: center;
     gap: 6px;
     flex: 1;
+    min-width: 0;
     height: 32px;
     border: 1px solid var(--pq-escuro);
     border-radius: 6px;
     font-size: 12px;
     font-weight: 600;
+    white-space: nowrap;
     cursor: pointer;
 }
 
@@ -260,6 +299,16 @@
 }
 
 .pq-btn-info:hover { background: #F2F4F7; }
+
+.pq-btn-editar {
+    flex: 0 0 32px;
+    padding: 0;
+    background: #FFFFFF;
+    color: var(--pq-escuro);
+    border-color: var(--cor-borda);
+}
+
+.pq-btn-editar:hover { background: #F2F4F7; }
 
 .pq-btn-manutencao {
     flex: 0 0 32px;
