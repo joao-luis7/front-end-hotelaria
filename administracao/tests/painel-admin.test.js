@@ -439,6 +439,28 @@ test('painel-admin: protege contra race condition descartando resposta antiga', 
     assert.doesNotMatch(htmlDash, /111,11/);
 });
 
+test('painel-admin: preserva período exibido na impressão ao submeter intervalo inválido', async () => {
+    const ctx = criarContextoPainelAdmin();
+    ctx.painel.renderizar();
+    await aguardarMicrotasks();
+
+    const inputInicio = ctx.elementos.get('pa-input-inicio');
+    const inputFim = ctx.elementos.get('pa-input-fim');
+    const periodoValidoInicio = inputInicio.value;
+    const periodoValidoFim = inputFim.value;
+
+    inputInicio.value = '2026-12-20';
+    inputFim.value = '2026-12-10';
+    await ctx.elementos.get('pa-form-periodo').dispatchEvent({ type: 'submit', preventDefault() {} });
+
+    assert.match(ctx.elementos.get('pa-feedback-topo').innerHTML, /posterior/);
+    ctx.painel.imprimirRelatorio();
+    assert.equal(
+        ctx.elementos.get('pa-impressao-periodo').textContent,
+        `${ctx.service.formatarDataBr(periodoValidoInicio)} a ${ctx.service.formatarDataBr(periodoValidoFim)}`
+    );
+});
+
 test('painel-admin: trata empty states, zero quartos, erro da API e escape XSS', async () => {
     const ctx = criarContextoPainelAdmin({
         apiGet: async (rota) => {
@@ -461,14 +483,7 @@ test('painel-admin: trata empty states, zero quartos, erro da API e escape XSS',
                 dataFim: '2026-12-14',
                 faturamentoTotal: 0,
                 totaisPorFormaPagamento: [],
-                itensMaisConsumidos: [
-                    {
-                        nomeProduto: '<img src=x onerror=alert(1)>',
-                        categoria: 'FRIGOBAR',
-                        quantidadeTotal: 1,
-                        receitaGerada: 10
-                    }
-                ]
+                itensMaisConsumidos: []
             };
         }
     });
@@ -482,8 +497,38 @@ test('painel-admin: trata empty states, zero quartos, erro da API e escape XSS',
 
     const htmlRel = ctx.elementos.get('pa-painel-relatorio').innerHTML;
     assert.match(htmlRel, /Nenhum pagamento registrado no período selecionado/);
-    assert.match(htmlRel, /&lt;img src=x onerror=alert\(1\)&gt;/);
-    assert.doesNotMatch(htmlRel, /<img src=x/);
+    assert.match(htmlRel, /Nenhum item consumido no período selecionado/);
+
+    const ctxErro = criarContextoPainelAdmin({
+        apiGet: async (rota) => {
+            if (rota.startsWith('/admin/dashboard')) {
+                throw new Error('Falha de rede no dashboard');
+            }
+            return {
+                ...RELATORIO_EXEMPLO,
+                itensMaisConsumidos: [
+                    {
+                        nomeProduto: '<img src=x onerror=alert(1)>',
+                        categoria: 'FRIGOBAR',
+                        quantidadeTotal: 1,
+                        receitaGerada: 10
+                    }
+                ]
+            };
+        }
+    });
+
+    ctxErro.painel.renderizar();
+    await aguardarMicrotasks();
+
+    const htmlErroDash = ctxErro.elementos.get('pa-painel-dashboard').innerHTML;
+    assert.match(htmlErroDash, /Erro ao carregar o dashboard/);
+    assert.match(htmlErroDash, /Falha de rede no dashboard/);
+    assert.ok(ctxErro.elementos.get('pa-btn-tentar-dashboard'));
+
+    const htmlXssRel = ctxErro.elementos.get('pa-painel-relatorio').innerHTML;
+    assert.match(htmlXssRel, /&lt;img src=x onerror=alert\(1\)&gt;/);
+    assert.doesNotMatch(htmlXssRel, /<img src=x/);
 });
 
 test('auditoria de conformidade: kebab-case, apiClient exclusivo, RBAC e @media print', () => {
@@ -499,8 +544,8 @@ test('auditoria de conformidade: kebab-case, apiClient exclusivo, RBAC e @media 
     coletar(path.join(RAIZ, 'administracao'));
     assert.ok(arquivosAdmin.length >= 5);
 
-    const jsFiles = arquivosAdmin.filter(a => a.endsWith('.js') && !a.includes(`${path.sep}tests${path.sep}`));
-    for (const arquivo of jsFiles) {
+    const arquivosJs = arquivosAdmin.filter(a => a.endsWith('.js') && !a.includes(`${path.sep}tests${path.sep}`));
+    for (const arquivo of arquivosJs) {
         const conteudo = fs.readFileSync(arquivo, 'utf8');
         assert.doesNotMatch(conteudo, /\bfetch\s*\(/, `Chamada direta a fetch() proibida em ${arquivo}`);
     }
