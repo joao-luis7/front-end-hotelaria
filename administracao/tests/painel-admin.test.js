@@ -531,6 +531,37 @@ test('painel-admin: trata empty states, zero quartos, erro da API e escape XSS',
     assert.doesNotMatch(htmlXssRel, /<img src=x/);
 });
 
+test('painel-admin: bloqueia renderizar e carregarDados para perfil não-Dono e diferencia resposta nula de loading', async () => {
+    const ctxRecep = criarContextoPainelAdmin({
+        perfil: 'Recepcionista',
+        apiGet: async () => DASHBOARD_EXEMPLO
+    });
+
+    ctxRecep.painel.renderizar();
+    await ctxRecep.painel.carregarDados();
+    await aguardarMicrotasks();
+
+    assert.equal(ctxRecep.chamadas.length, 0);
+    assert.equal(ctxRecep.elementos.get('pa-btn-imprimir').disabled, true);
+    assert.match(ctxRecep.elementos.get('pa-painel-dashboard').innerHTML, /Acesso restrito/);
+    assert.match(ctxRecep.elementos.get('pa-painel-relatorio').innerHTML, /Acesso restrito/);
+
+    const ctxNulo = criarContextoPainelAdmin({
+        apiGet: async () => null
+    });
+
+    ctxNulo.painel.renderizar();
+    await aguardarMicrotasks();
+
+    const htmlDashNulo = ctxNulo.elementos.get('pa-painel-dashboard').innerHTML;
+    const htmlRelNulo = ctxNulo.elementos.get('pa-painel-relatorio').innerHTML;
+    assert.match(htmlDashNulo, /Nenhum dado de dashboard disponível/);
+    assert.doesNotMatch(htmlDashNulo, /Aguarde enquanto consolidamos/);
+    assert.match(htmlRelNulo, /Nenhum dado financeiro disponível/);
+    assert.doesNotMatch(htmlRelNulo, /Aguarde enquanto consolidamos/);
+    assert.equal(ctxNulo.elementos.get('pa-btn-imprimir').disabled, true);
+});
+
 test('auditoria de conformidade: kebab-case, apiClient exclusivo, RBAC e @media print', () => {
     const arquivosAdmin = [];
     function coletar(dir) {
