@@ -19,11 +19,7 @@
         <div class="pa-cabecalho-acoes">
             <button type="button" class="pa-btn-imprimir" id="pa-btn-imprimir" disabled>
                 <span class="pa-btn-imprimir-icone" aria-hidden="true">
-                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M4 6V2h8v4" />
-                        <path d="M4 12H2.5A1.5 1.5 0 0 1 1 10.5v-3A1.5 1.5 0 0 1 2.5 6h11A1.5 1.5 0 0 1 15 7.5v3a1.5 1.5 0 0 1-1.5 1.5H12" />
-                        <rect x="4" y="9.5" width="8" height="4.5" rx="0.5" />
-                    </svg>
+                    <img src="infrastructure/assets/images/icons/imprimir-icon.svg" width="16" height="16" alt="">
                 </span>
                 <span>Imprimir Relatório</span>
             </button>
@@ -44,13 +40,13 @@
         </form>
 
         <div class="pa-atalhos" role="group" aria-label="Atalhos de período">
-            <button type="button" class="pa-btn-atalho" data-atalho="7-dias">7 dias</button>
-            <button type="button" class="pa-btn-atalho" data-atalho="30-dias">30 dias</button>
-            <button type="button" class="pa-btn-atalho ativo" data-atalho="mes-atual">Mês atual</button>
+            <button type="button" class="pa-btn-atalho" data-atalho="7-dias" aria-pressed="false">7 dias</button>
+            <button type="button" class="pa-btn-atalho" data-atalho="30-dias" aria-pressed="false">30 dias</button>
+            <button type="button" class="pa-btn-atalho ativo" data-atalho="mes-atual" aria-pressed="true">Mês atual</button>
         </div>
     </div>
 
-    <div id="pa-feedback-topo" class="pa-nao-imprimir"></div>
+    <div id="pa-feedback-topo" class="pa-nao-imprimir" aria-live="polite"></div>
 
     <div class="pa-abas pa-nao-imprimir" role="tablist" aria-label="Visões do Painel Administrativo">
         <button type="button" class="pa-aba ativa" id="pa-tab-dashboard" role="tab" aria-selected="true"
