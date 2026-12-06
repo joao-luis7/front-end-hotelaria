@@ -435,6 +435,41 @@ window.painelAdmin = (function () {
         `;
     }
 
+    function renderizarEstadoAcessoRestrito() {
+        const s = servico();
+        const titulo = s.escaparHtml('Acesso restrito');
+        const mensagem = s.escaparHtml('Apenas usuários com perfil Dono podem acessar o Painel Administrativo.');
+        return `
+            <div class="pa-estado pa-estado-erro" role="alert">
+                <div class="pa-estado-titulo">${titulo}</div>
+                <div class="pa-estado-texto">${mensagem}</div>
+            </div>
+        `;
+    }
+
+    function renderizarAcessoRestrito() {
+        dashboard = null;
+        relatorio = null;
+        erroDashboard = null;
+        erroRelatorio = null;
+        erroValidacao = null;
+        carregando = false;
+
+        renderizarFeedbackTopo();
+
+        const containerDashboard = el('pa-painel-dashboard');
+        const containerRelatorio = el('pa-painel-relatorio');
+        const bloco = renderizarEstadoAcessoRestrito();
+
+        if (containerDashboard) {
+            containerDashboard.innerHTML = '<h3 class="pa-titulo-secao-impressao">1. Dashboard Gerencial e Ocupação</h3>' + bloco;
+        }
+        if (containerRelatorio) {
+            containerRelatorio.innerHTML = '<h3 class="pa-titulo-secao-impressao">2. Relatório Financeiro por Período</h3>' + bloco;
+        }
+        atualizarBotaoImprimir();
+    }
+
     function renderizarVisoes() {
         renderizarFeedbackTopo();
         renderizarDashboard();
@@ -444,6 +479,11 @@ window.painelAdmin = (function () {
 
     async function carregarDados() {
         const s = servico();
+        if (!s.ehPerfilDono()) {
+            renderizarAcessoRestrito();
+            return;
+        }
+
         const validacao = s.validarPeriodo(periodoInicio, periodoFim);
 
         if (!validacao.valido) {
@@ -603,6 +643,11 @@ window.painelAdmin = (function () {
     /** Chamado pelo roteador (rota #administracao, restrita ao perfil Dono). */
     function renderizar() {
         const s = servico();
+        if (!s.ehPerfilDono()) {
+            renderizarAcessoRestrito();
+            return;
+        }
+
         const periodoPadrao = s.obterPeriodoMesAtual();
 
         abaAtiva = 'dashboard';
