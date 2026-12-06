@@ -27,6 +27,8 @@
     <link rel="stylesheet" href="hospedes/assets/css/gestao-hospedes.css">
     <link rel="stylesheet" href="produtos/assets/css/catalogo-produtos.css">
     <link rel="stylesheet" href="funcionarios/assets/css/gestao-equipe.css">
+    <link rel="stylesheet" href="administracao/assets/css/painel-admin.css">
+    <link rel="stylesheet" href="administracao/assets/css/painel-admin-print.css">
     <link rel="stylesheet" href="infrastructure/assets/css/login.css">
     <link rel="stylesheet" href="reservas/assets/css/check-in.css">
 
@@ -122,6 +124,14 @@
                                 </a>
                             </li>
                             <li class="sidebar-nav-item">
+                                <a href="#administracao" class="sidebar-nav-link" data-route="administracao">
+                                    <span class="sidebar-nav-icon">
+                                        <img src="infrastructure/assets/images/icons/relatorios-icon.svg" width="16" height="16" alt="" aria-hidden="true">
+                                    </span>
+                                    <span>Relatórios</span>
+                                </a>
+                            </li>
+                            <li class="sidebar-nav-item">
                                 <a href="#pedidos" class="sidebar-nav-link" data-route="pedidos">
                                     <span class="sidebar-nav-icon">
                                         <img src="infrastructure/assets/images/icons/pedidos-icon.svg" width="17" height="13" alt="" aria-hidden="true">
@@ -187,6 +197,9 @@
     <!-- Gestão de Equipe / Painel Admin (PB-33) -->
     <script src="funcionarios/assets/js/funcionario-service.js"></script>
     <script src="funcionarios/assets/js/gestao-equipe.js"></script>
+    <!-- Painel Admin: Dashboard Gerencial e Relatório Financeiro (PB-35 + PB-36) -->
+    <script src="administracao/assets/js/admin-service.js"></script>
+    <script src="administracao/assets/js/painel-admin.js"></script>
     <!-- Serviço, Modal Compartilhado e Controlador do Check-in (PB-05 + PB-06 + PB-15) -->
     <script src="reservas/assets/js/reserva-service.js"></script>
     <script src="reservas/assets/js/check-in-modal.js"></script>
