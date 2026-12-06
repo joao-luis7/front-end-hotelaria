@@ -1,0 +1,68 @@
+<section class="area-conteudo" id="painel-admin-view">
+    <div class="pa-cabecalho-impressao" aria-hidden="true">
+        <div class="pa-cabecalho-impressao-marca">
+            <h1 class="pa-impressao-titulo">Sistema de Hotelaria</h1>
+            <p class="pa-impressao-subtitulo">Demonstrativo Gerencial e Financeiro</p>
+        </div>
+        <div class="pa-cabecalho-impressao-meta">
+            <div><strong>Período:</strong> <span id="pa-impressao-periodo">-</span></div>
+            <div><strong>Emitido em:</strong> <span id="pa-impressao-emissao">-</span></div>
+            <div><strong>Responsável:</strong> <span id="pa-impressao-responsavel">-</span></div>
+        </div>
+    </div>
+
+    <header class="pa-cabecalho pa-nao-imprimir">
+        <div class="pa-cabecalho-textos">
+            <h2 class="pa-titulo">Painel Administrativo</h2>
+            <p class="pa-subtitulo">Dashboard gerencial, ocupação e relatório financeiro por período</p>
+        </div>
+        <div class="pa-cabecalho-acoes">
+            <button type="button" class="pa-btn-imprimir" id="pa-btn-imprimir" disabled>
+                <span class="pa-btn-imprimir-icone" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 6V2h8v4" />
+                        <path d="M4 12H2.5A1.5 1.5 0 0 1 1 10.5v-3A1.5 1.5 0 0 1 2.5 6h11A1.5 1.5 0 0 1 15 7.5v3a1.5 1.5 0 0 1-1.5 1.5H12" />
+                        <rect x="4" y="9.5" width="8" height="4.5" rx="0.5" />
+                    </svg>
+                </span>
+                <span>Imprimir Relatório</span>
+            </button>
+        </div>
+    </header>
+
+    <div class="pa-barra-filtros pa-nao-imprimir">
+        <form id="pa-form-periodo" class="pa-form-periodo" novalidate>
+            <div class="pa-campo-data">
+                <label for="pa-input-inicio" class="pa-label">Início</label>
+                <input type="date" id="pa-input-inicio" name="inicio" class="pa-input-data" required>
+            </div>
+            <div class="pa-campo-data">
+                <label for="pa-input-fim" class="pa-label">Fim</label>
+                <input type="date" id="pa-input-fim" name="fim" class="pa-input-data" required>
+            </div>
+            <button type="submit" class="pa-btn-filtrar" id="pa-btn-filtrar">Aplicar período</button>
+        </form>
+
+        <div class="pa-atalhos" role="group" aria-label="Atalhos de período">
+            <button type="button" class="pa-btn-atalho" data-atalho="7-dias">7 dias</button>
+            <button type="button" class="pa-btn-atalho" data-atalho="30-dias">30 dias</button>
+            <button type="button" class="pa-btn-atalho ativo" data-atalho="mes-atual">Mês atual</button>
+        </div>
+    </div>
+
+    <div id="pa-feedback-topo" class="pa-nao-imprimir"></div>
+
+    <div class="pa-abas pa-nao-imprimir" role="tablist" aria-label="Visões do Painel Administrativo">
+        <button type="button" class="pa-aba ativa" id="pa-tab-dashboard" role="tab" aria-selected="true"
+            aria-controls="pa-painel-dashboard" data-aba="dashboard">Dashboard</button>
+        <button type="button" class="pa-aba" id="pa-tab-relatorio" role="tab" aria-selected="false"
+            aria-controls="pa-painel-relatorio" data-aba="relatorio">Relatório Financeiro</button>
+    </div>
+
+    <div class="pa-painel-aba" id="pa-painel-dashboard" role="tabpanel" aria-labelledby="pa-tab-dashboard"></div>
+    <div class="pa-painel-aba" id="pa-painel-relatorio" role="tabpanel" aria-labelledby="pa-tab-relatorio" hidden></div>
+
+    <footer class="pa-rodape-impressao" aria-hidden="true">
+        Documento gerado internamente pelo Sistema de Hotelaria.
+    </footer>
+</section>
