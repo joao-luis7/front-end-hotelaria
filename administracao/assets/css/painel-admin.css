@@ -210,6 +210,7 @@
 .pa-abas {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: 8px;
     border-bottom: 1px solid var(--pa-borda);
     margin-bottom: 20px;
@@ -494,6 +495,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    flex-wrap: wrap;
     gap: 12px;
     padding: 16px 20px;
     border-bottom: 1px solid var(--pa-borda-suave);

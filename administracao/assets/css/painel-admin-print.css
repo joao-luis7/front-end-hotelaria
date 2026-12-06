@@ -33,7 +33,7 @@
     }
 
     /* Desfaz flexbox do Bootstrap/layout para evitar corte de páginas no PDF */
-    #app-layout,
+    #app-layout:not([hidden]),
     .layout,
     .conteudo,
     #painel-admin-view {
@@ -110,12 +110,17 @@
 
     .pa-card-kpi,
     .pa-secao-card,
-    .pa-tabela-card,
     .pa-quarto-item,
-    .pa-resumo-periodo {
+    .pa-resumo-periodo,
+    .pa-tabela-topo {
         box-shadow: none !important;
         break-inside: avoid;
         page-break-inside: avoid;
+    }
+
+    .pa-tabela-card {
+        box-shadow: none !important;
+        overflow: visible !important;
     }
 
     .pa-card-kpi {
