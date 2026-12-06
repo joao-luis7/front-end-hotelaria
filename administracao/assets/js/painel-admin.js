@@ -87,6 +87,16 @@ window.painelAdmin = (function () {
         `;
     }
 
+    function renderizarEstadoVazio(titulo, subtitulo) {
+        const s = servico();
+        return `
+            <div class="pa-estado" role="status">
+                <div class="pa-estado-titulo">${s.escaparHtml(titulo)}</div>
+                <div class="pa-estado-texto">${s.escaparHtml(subtitulo)}</div>
+            </div>
+        `;
+    }
+
     function renderizarEstadoErro(titulo, mensagem, idBotao) {
         const s = servico();
         return `
@@ -122,7 +132,10 @@ window.painelAdmin = (function () {
         }
 
         if (!dashboard) {
-            container.innerHTML = tituloImpressao + renderizarEstadoCarregando('Nenhum dado de dashboard disponível.');
+            container.innerHTML = tituloImpressao + renderizarEstadoVazio(
+                'Nenhum dado de dashboard disponível.',
+                'Selecione um período e clique em "Aplicar período" para consultar os indicadores.'
+            );
             return;
         }
 
@@ -400,7 +413,10 @@ window.painelAdmin = (function () {
         }
 
         if (!relatorio) {
-            container.innerHTML = tituloImpressao + renderizarEstadoCarregando('Nenhum dado financeiro disponível.');
+            container.innerHTML = tituloImpressao + renderizarEstadoVazio(
+                'Nenhum dado financeiro disponível.',
+                'Selecione um período e clique em "Aplicar período" para consultar o relatório.'
+            );
             return;
         }
 
@@ -465,20 +481,20 @@ window.painelAdmin = (function () {
     function selecionarAba(aba) {
         abaAtiva = aba === 'relatorio' ? 'relatorio' : 'dashboard';
 
-        const tabDashboard = el('pa-tab-dashboard');
-        const tabRelatorio = el('pa-tab-relatorio');
+        const abaDashboard = el('pa-tab-dashboard');
+        const abaRelatorio = el('pa-tab-relatorio');
         const painelDashboard = el('pa-painel-dashboard');
         const painelRelatorio = el('pa-painel-relatorio');
 
         const ehDashboard = abaAtiva === 'dashboard';
 
-        if (tabDashboard) {
-            tabDashboard.classList.toggle('ativa', ehDashboard);
-            tabDashboard.setAttribute('aria-selected', String(ehDashboard));
+        if (abaDashboard) {
+            abaDashboard.classList.toggle('ativa', ehDashboard);
+            abaDashboard.setAttribute('aria-selected', String(ehDashboard));
         }
-        if (tabRelatorio) {
-            tabRelatorio.classList.toggle('ativa', !ehDashboard);
-            tabRelatorio.setAttribute('aria-selected', String(!ehDashboard));
+        if (abaRelatorio) {
+            abaRelatorio.classList.toggle('ativa', !ehDashboard);
+            abaRelatorio.setAttribute('aria-selected', String(!ehDashboard));
         }
         if (painelDashboard) painelDashboard.hidden = !ehDashboard;
         if (painelRelatorio) painelRelatorio.hidden = ehDashboard;
@@ -547,8 +563,18 @@ window.painelAdmin = (function () {
         if (form) {
             form.addEventListener('submit', evento => {
                 evento.preventDefault();
-                periodoInicio = inputInicio ? inputInicio.value : '';
-                periodoFim = inputFim ? inputFim.value : '';
+                const inicioCandidato = inputInicio ? inputInicio.value : '';
+                const fimCandidato = inputFim ? inputFim.value : '';
+                const validacao = servico().validarPeriodo(inicioCandidato, fimCandidato);
+
+                if (!validacao.valido) {
+                    erroValidacao = validacao.erro;
+                    renderizarFeedbackTopo();
+                    return;
+                }
+
+                periodoInicio = inicioCandidato;
+                periodoFim = fimCandidato;
                 carregarDados();
             });
         }
