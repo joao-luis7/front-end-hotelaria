@@ -1,0 +1,429 @@
+/* Fechamento de conta e Check-out
+ * Protótipo 1.3. Reaproveita dh-* (detalhes-hospedagem-modal.css) e gh-* (gestao-hospedes.css). */
+
+/* ---------- Painel com os dois cards (protótipo 1.3) ---------- */
+.co-painel {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    padding: 16px;
+    background: #FFFFFF;
+    border: 1px solid var(--gh-borda);
+    border-radius: 10px;
+}
+
+@media (max-width: 900px) {
+    .co-painel {
+        grid-template-columns: 1fr;
+    }
+}
+
+.co-card {
+    box-shadow: none;
+}
+
+.co-card-titulo {
+    margin-bottom: 2px;
+}
+
+.co-card-subtitulo {
+    margin: 0 0 16px;
+    font-size: 12px;
+    color: var(--gh-texto-corpo);
+}
+
+/* ---------- Resumo da conta ---------- */
+.co-item-conta {
+    display: grid;
+    grid-template-columns: 1fr auto 100px;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--gh-borda-suave);
+}
+
+.co-item-conta > div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.co-item-conta > div strong {
+    font-size: 14px;
+    color: var(--gh-texto-titulo);
+}
+
+.co-item-conta > div span {
+    font-size: 12px;
+    color: var(--gh-texto-corpo);
+}
+
+.co-item-meio {
+    font-size: 12px;
+    color: var(--gh-texto-corpo);
+}
+
+.co-item-valor {
+    font-size: 14px;
+    text-align: right;
+    color: var(--gh-texto-titulo);
+}
+
+.co-link {
+    padding: 0;
+    border: none;
+    background: transparent;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--gh-primaria);
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.co-lista-consumos {
+    margin: 0;
+    padding: 8px 12px;
+    list-style: none;
+    background: var(--gh-fundo-cabecalho-tabela);
+    border-bottom: 1px solid var(--gh-borda-suave);
+}
+
+.co-lista-consumos li {
+    display: flex;
+    justify-content: space-between;
+    padding: 4px 0;
+    font-size: 12px;
+    color: var(--gh-texto-corpo);
+}
+
+.co-total-box {
+    margin-top: 20px;
+}
+
+/* ---------- Formas de pagamento ---------- */
+.co-formas {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.co-forma {
+    border: 1px solid var(--gh-borda);
+    border-radius: 8px;
+    background: #FFFFFF;
+}
+
+.co-forma.selecionada {
+    border: 2px solid var(--gh-primaria);
+    background: #F7F9FB;
+}
+
+.co-forma-topo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 12px 14px;
+    border: none;
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+}
+
+.co-forma-marcador {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    border: 1.5px solid #9AA8B6;
+    border-radius: 50%;
+    background: #FFFFFF;
+}
+
+.co-forma.selecionada .co-forma-marcador {
+    border-color: var(--gh-primaria);
+    box-shadow: inset 0 0 0 3px #FFFFFF;
+    background: var(--gh-primaria);
+}
+
+.co-forma-icone {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--gh-borda);
+    border-radius: 6px;
+    background: #FFFFFF;
+    color: var(--gh-texto-titulo);
+}
+
+.co-forma-textos {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+}
+
+.co-forma-textos strong {
+    font-size: 14px;
+    color: var(--gh-texto-titulo);
+}
+
+.co-forma-textos span {
+    font-size: 11px;
+    color: var(--gh-texto-corpo);
+}
+
+.co-forma-padrao {
+    padding: 2px 8px;
+    border-radius: 9999px;
+    background: var(--gh-primaria);
+    font-size: 11px;
+    font-weight: 600;
+    color: #FFFFFF;
+}
+
+.co-forma-valor {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 14px 12px 42px;
+}
+
+.co-forma-valor label {
+    font-size: 12px;
+    color: var(--gh-texto-corpo);
+}
+
+.co-forma-valor .co-valor-grupo {
+    width: 150px;
+}
+
+.co-split {
+    margin-top: 14px;
+}
+
+.co-acoes {
+    padding-top: 16px;
+    border-top: 1px solid var(--gh-borda-suave);
+}
+
+.co-tabela {
+    width: 100%;
+    margin-bottom: 16px;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.co-tabela th {
+    padding: 8px 0;
+    font-size: 11px;
+    font-weight: 700;
+    text-align: left;
+    color: var(--gh-texto-corpo);
+    border-bottom: 1px solid var(--gh-borda);
+}
+
+.co-tabela td {
+    padding: 10px 0;
+    color: var(--gh-texto-titulo);
+    border-bottom: 1px solid var(--gh-borda-suave);
+}
+
+.co-tabela td small {
+    color: var(--gh-texto-corpo);
+}
+
+.co-tabela tfoot td {
+    font-weight: 700;
+    border-bottom: none;
+    border-top: 1px solid var(--gh-borda);
+}
+
+.co-tabela .co-direita {
+    text-align: right;
+}
+
+.co-tabela .co-col-data {
+    width: 130px;
+    font-size: 12px;
+    color: var(--gh-texto-corpo);
+}
+
+.co-valor-grupo {
+    position: relative;
+}
+
+.co-valor-grupo span {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 13px;
+    color: var(--gh-texto-corpo);
+    pointer-events: none;
+}
+
+.co-valor-grupo .co-valor {
+    padding-left: 36px;
+}
+
+.co-saldo-faltando strong,
+.co-saldo-faltando span {
+    color: #B54708 !important;
+}
+
+.co-saldo-excedente strong,
+.co-saldo-excedente span {
+    color: #BA1A1A !important;
+}
+
+.co-saldo-quitado strong,
+.co-saldo-quitado span {
+    color: var(--gh-sucesso) !important;
+}
+
+.co-erro {
+    min-height: 18px;
+    margin-top: 8px;
+}
+
+/* ---------- Modal de confirmação ---------- */
+.co-modal-content {
+    min-height: auto;
+}
+
+.co-confirmar-resumo {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+    margin: 16px 0;
+    padding: 14px;
+    background: var(--gh-fundo-cabecalho-tabela);
+    border-radius: 8px;
+}
+
+/* ---------- Recibo ---------- */
+.co-recibo {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 28px;
+    background: #FFFFFF;
+    border: 1px solid var(--gh-borda);
+    border-radius: 10px;
+}
+
+#check-out-view > #co-conteudo > .dh-acoes {
+    max-width: 640px;
+    margin: 16px auto 0;
+}
+
+.co-recibo-cabecalho {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    padding-bottom: 14px;
+    margin-bottom: 16px;
+    border-bottom: 2px solid var(--gh-primaria);
+}
+
+.co-recibo-cabecalho h3 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--gh-primaria);
+}
+
+.co-recibo-cabecalho p {
+    margin: 2px 0 0;
+    font-size: 13px;
+    color: var(--gh-texto-corpo);
+}
+
+.co-recibo-numero {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    font-size: 12px;
+    color: var(--gh-texto-corpo);
+}
+
+.co-recibo-numero strong {
+    font-size: 16px;
+    color: var(--gh-texto-titulo);
+}
+
+.co-recibo-dados {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 10px 16px;
+    margin-bottom: 18px;
+}
+
+.co-recibo-dados div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.co-recibo-dados span {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--gh-texto-corpo);
+    text-transform: uppercase;
+}
+
+.co-recibo-dados strong {
+    font-size: 14px;
+    color: var(--gh-texto-titulo);
+}
+
+.co-recibo-subtitulo {
+    margin: 8px 0 4px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--gh-texto-titulo);
+}
+
+.co-recibo-rodape {
+    margin: 8px 0 0;
+    font-size: 12px;
+    text-align: center;
+    color: var(--gh-texto-corpo);
+}
+
+/* ---------- Impressão: só o recibo ---------- */
+@media print {
+    /* a barra lateral e o layout já são ajustados em painel-admin-print.css */
+    .sidebar,
+    #tela-login,
+    .co-nao-imprimir,
+    .modal,
+    .modal-backdrop {
+        display: none !important;
+    }
+
+    #check-out-view,
+    #co-conteudo {
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .co-recibo {
+        max-width: none;
+        padding: 0;
+        border: none;
+        border-radius: 0;
+    }
+
+    .co-tabela {
+        font-size: 10pt;
+    }
+
+    .co-tabela tr {
+        break-inside: avoid;
+    }
+}
