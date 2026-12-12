@@ -286,25 +286,3 @@
     opacity: 0.5;
     cursor: not-allowed;
 }
-
-/* ---------- Modal Lançar consumo ---------- */
-.dh-modal-content {
-    min-height: auto;
-}
-
-.dh-total-previsto {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    width: 100%;
-    padding: 12px 14px;
-    background: var(--gh-fundo-cabecalho-tabela);
-    border-radius: 8px;
-    font-size: 14px;
-    color: var(--gh-texto-corpo);
-}
-
-.dh-total-previsto strong {
-    font-size: 16px;
-    color: var(--gh-texto-titulo);
-}

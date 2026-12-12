@@ -8,14 +8,14 @@
  * 2) GET /reservas/{reservaId}/folio -> FolioRespostaDTO
  *    { reservaId, hospede, quarto, valorDiaria, valorHospedagem,
  *      consumos: ConsumoResumoDTO[], subtotalConsumos, valorTotal }
- * Lançar consumo: POST /reservas/{reservaId}/consumos (via pedidoService.cadastrar)
+ * Lançar consumo: abre o modal de lancar-consumo-modal.js
+ * Fazer check-out: abre a tela de fechamento de conta (check-out.js)
  */
 window.detalhesHospedagemModal = (function () {
     'use strict';
 
     let quartoAtual = null;
     let hospedeAtual = null;
-    let produtosAtivos = [];
     let sequenciaConsulta = 0; // evita que uma resposta antiga sobrescreva a atual
 
     const moeda = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -89,37 +89,6 @@ window.detalhesHospedagemModal = (function () {
                     <div class="gh-estado" role="status"><div class="gh-estado-titulo">Carregando hospedagem...</div></div>
                 </div>
 
-                <div class="modal fade" id="dh-modal-consumo" tabindex="-1" aria-labelledby="dh-titulo-consumo" aria-hidden="true">
-                    <div class="modal-dialog modal-dialog-centered gh-modal-dialog">
-                        <div class="modal-content gh-modal-content dh-modal-content">
-                            <div class="gh-modal-topo">
-                                <h3 class="modal-title gh-modal-titulo" id="dh-titulo-consumo">Lançar consumo</h3>
-                                <button type="button" class="gh-modal-fechar" data-bs-dismiss="modal" aria-label="Fechar">${svg.fechar}</button>
-                            </div>
-                            <p class="gh-modal-subtitulo">Quarto ${escaparHtml(quarto.numero)}</p>
-                            <form id="dh-form-consumo" class="gh-modal-form" novalidate>
-                                <div id="dh-alerta-consumo" class="w-100"></div>
-                                <div class="gh-campo-grupo">
-                                    <label for="dh-select-produto" class="gh-label">ITEM</label>
-                                    <select id="dh-select-produto" class="gh-input"></select>
-                                </div>
-                                <div class="gh-campo-grupo">
-                                    <label for="dh-input-qtd" class="gh-label">QUANTIDADE</label>
-                                    <input type="number" id="dh-input-qtd" class="gh-input" min="1" step="1" value="1" inputmode="numeric">
-                                </div>
-                                <div class="gh-erro-campo" id="dh-erro-consumo"></div>
-                                <div class="dh-total-previsto">
-                                    <span>Valor</span>
-                                    <strong id="dh-total-consumo">R$ 0,00</strong>
-                                </div>
-                                <div class="gh-modal-footer">
-                                    <button type="button" class="gh-btn-cancelar-modal" data-bs-dismiss="modal">Cancelar</button>
-                                    <button type="submit" class="gh-btn-salvar-modal" id="dh-btn-salvar-consumo">Lançar</button>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
-                </div>
             </section>
         `;
     }
@@ -196,14 +165,14 @@ window.detalhesHospedagemModal = (function () {
 
                     <div class="dh-acoes">
                         <button type="button" class="dh-btn-secundario" id="dh-btn-lancar">${svg.mais} Lançar consumo</button>
-                        <button type="button" class="dh-btn-primario" id="dh-btn-checkout" disabled
-                            title="Check-out ainda não foi implementado no front">${svg.saida} Fazer check-out</button>
+                        <button type="button" class="dh-btn-primario" id="dh-btn-checkout">${svg.saida} Fazer check-out</button>
                     </div>
                 </article>
             </div>
         `;
 
-        el('dh-btn-lancar').addEventListener('click', abrirModalConsumo);
+        el('dh-btn-lancar').addEventListener('click', abrirLancarConsumo);
+        el('dh-btn-checkout').addEventListener('click', () => window.checkOut.abrir(quartoAtual));
     }
 
     async function carregar() {
@@ -222,79 +191,19 @@ window.detalhesHospedagemModal = (function () {
         }
     }
 
-    // ---------- Modal Lançar consumo ----------
-
-    function modalConsumo() {
-        return window.bootstrap ? window.bootstrap.Modal.getOrCreateInstance(el('dh-modal-consumo')) : null;
-    }
-
-    function atualizarTotalConsumo() {
-        const itens = [{ produtoId: el('dh-select-produto').value, quantidade: el('dh-input-qtd').value }];
-        const total = window.pedidoService.calcularTotal(itens, produtosAtivos);
-        el('dh-total-consumo').textContent = formatarMoeda(total);
-    }
-
-    async function abrirModalConsumo() {
-        el('dh-form-consumo').reset();
-        el('dh-alerta-consumo').innerHTML = '';
-        el('dh-erro-consumo').textContent = '';
-        el('dh-input-qtd').value = '1';
-        el('dh-select-produto').innerHTML = '<option value="">Carregando...</option>';
-        el('dh-btn-salvar-consumo').disabled = true;
-        atualizarTotalConsumo();
-
-        const instancia = modalConsumo();
-        if (instancia) instancia.show();
-
-        try {
-            produtosAtivos = await window.pedidoService.listarProdutosAtivos();
-            el('dh-select-produto').innerHTML = produtosAtivos.length === 0
-                ? '<option value="">Nenhum item ativo no catálogo</option>'
-                : '<option value="">Selecione...</option>' + produtosAtivos.map(p =>
-                    `<option value="${Number(p.id)}">${escaparHtml(p.nome)} (${escaparHtml(formatarMoeda(p.precoUnitario))})</option>`
-                ).join('');
-            el('dh-btn-salvar-consumo').disabled = produtosAtivos.length === 0;
-        } catch (erro) {
-            el('dh-alerta-consumo').innerHTML =
-                `<div class="gh-alerta gh-alerta-erro mb-0">${escaparHtml(erro?.message || 'Não foi possível carregar o catálogo.')}</div>`;
-        }
-    }
-
-    async function salvarConsumo(evento) {
-        evento.preventDefault();
-        el('dh-alerta-consumo').innerHTML = '';
-
-        // reaproveita a validação da tela de Pedidos
-        const validacao = window.pedidoService.validarNovoPedido({
-            quartoId: quartoAtual.id,
-            itens: [{ produtoId: el('dh-select-produto').value, quantidade: el('dh-input-qtd').value }]
+    function abrirLancarConsumo() {
+        window.lancarConsumoModal.abrir({
+            quarto: quartoAtual,
+            hospedeAtual,
+            aoSalvar: () => {
+                el('dh-feedback').innerHTML =
+                    '<div class="gh-alerta gh-alerta-sucesso" role="alert"><span>Consumo lançado.</span></div>';
+                carregar();
+            }
         });
-        el('dh-erro-consumo').textContent = validacao.erros.itens || '';
-        if (!validacao.valido) return;
-
-        const botao = el('dh-btn-salvar-consumo');
-        botao.disabled = true;
-        botao.textContent = 'Lançando...';
-
-        try {
-            await window.pedidoService.cadastrar(hospedeAtual.reservaId, validacao.payload.itens, produtosAtivos);
-            const instancia = modalConsumo();
-            if (instancia) instancia.hide();
-            el('dh-feedback').innerHTML =
-                '<div class="gh-alerta gh-alerta-sucesso" role="alert"><span>Consumo lançado.</span></div>';
-            carregar();
-        } catch (erro) {
-            el('dh-alerta-consumo').innerHTML =
-                `<div class="gh-alerta gh-alerta-erro mb-0">${escaparHtml(erro?.message || 'Erro ao lançar consumo.')}</div>`;
-        } finally {
-            botao.disabled = false;
-            botao.textContent = 'Lançar';
-        }
     }
 
     function voltarAoPainel() {
-        const instancia = el('dh-modal-consumo') && modalConsumo();
-        if (instancia) instancia.hide();
         // o hash continua #painel-quartos, então pede pro roteador remontar a rota atual
         if (window.roteador) window.roteador.navegarParaRotaAtual();
     }
@@ -313,9 +222,6 @@ window.detalhesHospedagemModal = (function () {
         window.scrollTo(0, 0);
 
         el('dh-btn-voltar').addEventListener('click', voltarAoPainel);
-        el('dh-form-consumo').addEventListener('submit', salvarConsumo);
-        el('dh-select-produto').addEventListener('change', atualizarTotalConsumo);
-        el('dh-input-qtd').addEventListener('input', atualizarTotalConsumo);
 
         carregar();
     }
