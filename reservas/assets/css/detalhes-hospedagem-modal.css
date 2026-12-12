@@ -1,0 +1,90 @@
+/* Modal Detalhes da Hospedagem - usa a base gh-modal-* e acrescenta o que é próprio do fólio */
+
+.dh-modal-dialog {
+    max-width: 520px;
+}
+
+.dh-modal-content {
+    max-width: 520px;
+    min-height: auto;
+}
+
+.dh-corpo {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+    padding-top: 20px;
+}
+
+.dh-secao {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--gh-borda-suave);
+}
+
+.dh-linha {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 14px;
+    color: var(--gh-texto-corpo);
+}
+
+.dh-linha strong {
+    color: var(--gh-texto-titulo);
+    font-weight: 600;
+    text-align: right;
+}
+
+.dh-tabela {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.dh-tabela th {
+    padding: 6px 0;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--gh-texto-placeholder);
+    text-align: left;
+    border-bottom: 1px solid var(--gh-borda-suave);
+}
+
+.dh-tabela td {
+    padding: 8px 0;
+    color: var(--gh-texto-corpo);
+    border-bottom: 1px solid var(--gh-borda-suave);
+}
+
+.dh-tabela tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.dh-tabela .dh-direita {
+    text-align: right;
+}
+
+.dh-vazio {
+    margin: 0;
+    font-size: 13px;
+    color: var(--gh-texto-placeholder);
+}
+
+.dh-resumo {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 12px 14px;
+    background: var(--gh-fundo-cabecalho-tabela);
+    border-radius: 8px;
+}
+
+.dh-total {
+    padding-top: 6px;
+    border-top: 1px solid var(--gh-borda);
+    font-size: 15px;
+}

@@ -110,7 +110,7 @@ function montarCard(quarto) {
         `;
     } else if (quarto.status === 'OCUPADO') {
         acoes = `
-            <button type="button" class="pq-btn pq-btn-contorno">${iconeSvg.ver} Ver quarto</button>
+            <button type="button" class="pq-btn pq-btn-contorno" data-acao="ver-hospedagem" data-id="${idQuarto}" aria-label="Ver hospedagem do quarto ${numeroSeguro}"${atributoDisabled}>${iconeSvg.ver} Ver hospedagem</button>
             ${botaoEditarHtml}
             <button type="button" class="pq-btn pq-btn-info" data-acao="abrir-ficha-quarto" data-id="${idQuarto}" title="Ver ficha do quarto" aria-label="Detalhes do quarto ${numeroSeguro}"${atributoDisabled}>${iconeSvg.info}</button>
         `;
@@ -287,6 +287,12 @@ function montarPainel() {
         });
     });
 
+    area.querySelectorAll('[data-acao="ver-hospedagem"]').forEach(botao => {
+        botao.addEventListener('click', () => {
+            abrirDetalhesHospedagem(Number(botao.dataset.id));
+        });
+    });
+
     area.querySelectorAll('[data-acao="novo-quarto"]').forEach(botao => {
         botao.addEventListener('click', abrirCadastroQuarto);
     });
@@ -326,6 +332,16 @@ function abrirCheckIn(idQuarto) {
             carregarPainel();
         }
     });
+}
+
+// abre o modal Detalhes da Hospedagem (FolioRespostaDTO) para um quarto ocupado
+function abrirDetalhesHospedagem(idQuarto) {
+    if (!idQuarto || idsEmAtualizacao.has(idQuarto) || !window.detalhesHospedagemModal) return;
+
+    const quarto = quartos.find(q => Number(q.id) === idQuarto);
+    if (!quarto || quarto.status !== 'OCUPADO') return;
+
+    window.detalhesHospedagemModal.abrir(quarto);
 }
 
 function aoSalvarQuarto(quartoSalvo, meta = {}) {
