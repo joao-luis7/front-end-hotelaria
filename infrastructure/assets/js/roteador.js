@@ -266,7 +266,11 @@ const rotas = {
     },
     'pedidos': {
         titulo: 'Pedidos',
-        desenvolvido: false
+        desenvolvido: true,
+        perfisPermitidos: ['Recepcionista', 'Dono'],
+        // Página montada por gestao-pedidos.js (sem HTML separado)
+        templateFallback: '',
+        aoRenderizar: () => window.gestaoPedidos && window.gestaoPedidos.renderizar()
     }
 };
 

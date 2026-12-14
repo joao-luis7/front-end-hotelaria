@@ -1,0 +1,183 @@
+/* Tela de Pedidos - reaproveita as classes gh-* da tela de Hóspedes; aqui só o que é próprio dos pedidos */
+
+#gestao-pedidos-view {
+    background: transparent;
+    padding: 0;
+    margin-bottom: 0;
+}
+
+/* ---------- Abas com contadores (Todos / Pendentes / Entregues) ---------- */
+.pd-abas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 24px;
+}
+
+.pd-aba {
+    padding: 6px 12px;
+    background: #FFFFFF;
+    border: 1px solid var(--gh-borda);
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--gh-texto-corpo);
+    cursor: pointer;
+    transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+
+.pd-aba:hover {
+    background: #F9FAFB;
+}
+
+.pd-aba.ativa {
+    background: #EEF2F6;
+    border-color: var(--gh-primaria);
+    color: var(--gh-primaria);
+    font-weight: 600;
+}
+
+/* ---------- Tabela ---------- */
+.pd-tabela td:first-child .gh-nome-hospede {
+    font-size: 15px;
+}
+
+.pd-valor {
+    font-weight: 700;
+    color: var(--gh-texto-titulo);
+}
+
+/* ---------- Badges de status ---------- */
+.pd-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border: 1px solid;
+    border-radius: 9999px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 18px;
+    white-space: nowrap;
+}
+
+.pd-badge-entregue {
+    background: var(--gh-sucesso-fundo);
+    border-color: #A7E3CB;
+    color: var(--gh-sucesso);
+}
+
+.pd-badge-pendente {
+    background: #FFF8E6;
+    border-color: #F5D58A;
+    color: #8A5A00;
+}
+
+/* ---------- Coluna Ação ---------- */
+.pd-btn-entregar {
+    padding: 5px 10px;
+    background: #FFFFFF;
+    border: 1px solid var(--gh-borda);
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--gh-primaria);
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.12s ease;
+}
+
+.pd-btn-entregar:hover {
+    background: #F2F4F7;
+}
+
+.pd-btn-entregar:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.pd-concluido {
+    font-size: 12px;
+    color: var(--gh-texto-placeholder);
+}
+
+/* ---------- Modal Novo pedido ---------- */
+.pd-modal-content {
+    min-height: auto;
+}
+
+.pd-total-previsto {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    padding: 12px 14px;
+    background: var(--gh-fundo-cabecalho-tabela);
+    border-radius: 8px;
+    font-size: 14px;
+    color: var(--gh-texto-corpo);
+}
+
+.pd-total-previsto strong {
+    font-size: 16px;
+    color: var(--gh-texto-titulo);
+}
+
+/* ---------- Itens do pedido (várias linhas) ---------- */
+.pd-col-itens {
+    max-width: 280px;
+}
+
+.pd-itens {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+}
+
+.pd-item-linha {
+    display: grid;
+    grid-template-columns: 1fr 72px 36px;
+    gap: 8px;
+    align-items: center;
+}
+
+.pd-btn-remover-item {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 36px;
+    border: 1px solid var(--gh-borda);
+    border-radius: 8px;
+    background: #FFFFFF;
+    color: var(--gh-texto-corpo);
+    cursor: pointer;
+}
+
+.pd-btn-remover-item:hover {
+    color: var(--gh-erro);
+    border-color: var(--gh-erro-borda);
+}
+
+.pd-btn-remover-item:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.pd-btn-add-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 0;
+    border: none;
+    background: transparent;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gh-primaria);
+    cursor: pointer;
+}
+
+.pd-btn-add-item:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
