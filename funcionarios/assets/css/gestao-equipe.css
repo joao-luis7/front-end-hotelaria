@@ -1,0 +1,24 @@
+/* Gestão de Equipe (PB-33) - reaproveita as classes gh-* da tela de Hóspedes */
+
+#gestao-equipe-view {
+    background: transparent;
+    padding: 0;
+    margin-bottom: 0;
+}
+
+.eq-modal-content {
+    min-height: auto;
+}
+
+.eq-linha {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    width: 100%;
+}
+
+@media (max-width: 480px) {
+    .eq-linha {
+        grid-template-columns: 1fr;
+    }
+}

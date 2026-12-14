@@ -1,0 +1,288 @@
+/* Tela Detalhes da Hospedagem (protótipo 1.1) - usa as variáveis gh-* e acrescenta o que é próprio */
+
+/* ---------- Topo: voltar | Quarto 104 · Tipo | Ocupado ---------- */
+.dh-topo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+.dh-voltar {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--gh-texto-corpo);
+    cursor: pointer;
+}
+
+.dh-voltar:hover {
+    color: var(--gh-primaria);
+}
+
+.dh-topo-divisor {
+    width: 1px;
+    height: 20px;
+    background: var(--gh-borda);
+}
+
+.dh-topo-titulo {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--gh-texto-titulo);
+}
+
+.dh-topo-titulo span {
+    font-weight: 400;
+    color: var(--gh-texto-corpo);
+}
+
+.dh-badge-ocupado {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 10px;
+    border: 1px solid #F5A3A3;
+    border-radius: 9999px;
+    background: #FFE1E1;
+    font-size: 12px;
+    font-weight: 600;
+    color: #BA1A1A;
+}
+
+/* ---------- Grade de cards ---------- */
+.dh-grade {
+    display: grid;
+    grid-template-columns: minmax(260px, 2fr) 3fr;
+    gap: 20px;
+    align-items: start;
+}
+
+@media (max-width: 900px) {
+    .dh-grade {
+        grid-template-columns: 1fr;
+    }
+}
+
+.dh-card {
+    padding: 20px;
+    background: #FFFFFF;
+    border: 1px solid var(--gh-borda);
+    border-radius: 10px;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
+}
+
+.dh-card-titulo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 18px;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--gh-texto-titulo);
+}
+
+/* ---------- Dados do Hóspede ---------- */
+.dh-campo {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--gh-borda-suave);
+}
+
+.dh-card-hospede .dh-campo:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.dh-card-hospede > .dh-campo:first-of-type {
+    padding-top: 0;
+}
+
+.dh-campos-lado {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    border-bottom: 1px solid var(--gh-borda-suave);
+}
+
+/* a linha fica no container, embaixo dos dois campos */
+.dh-card-hospede .dh-campos-lado .dh-campo {
+    border-bottom: none;
+    padding-bottom: 12px;
+}
+
+.dh-campo-rotulo {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--gh-texto-corpo);
+}
+
+.dh-campo-valor {
+    font-size: 14px;
+    color: var(--gh-texto-titulo);
+}
+
+.dh-nome {
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.dh-saida {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.dh-saida-icone {
+    display: inline-flex;
+    color: #BA1A1A;
+}
+
+.dh-saida small {
+    font-size: 12px;
+    color: var(--gh-texto-corpo);
+}
+
+/* ---------- Consumos do Quarto ---------- */
+.dh-card-cabecalho {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+}
+
+.dh-contagem {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--gh-texto-corpo);
+}
+
+.dh-lista-consumos {
+    margin: 0 0 16px;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--gh-borda-suave);
+}
+
+.dh-lista-consumos li {
+    display: grid;
+    grid-template-columns: 1fr 48px 96px;
+    align-items: center;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--gh-borda-suave);
+    font-size: 14px;
+}
+
+.dh-consumo-nome {
+    color: var(--gh-texto-titulo);
+}
+
+.dh-consumo-qtd {
+    font-size: 12px;
+    color: var(--gh-texto-corpo);
+    text-align: center;
+}
+
+.dh-consumo-valor {
+    text-align: right;
+    color: var(--gh-texto-titulo);
+}
+
+.dh-vazio {
+    margin: 0 0 16px;
+    font-size: 13px;
+    color: var(--gh-texto-placeholder);
+}
+
+.dh-resumo {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px;
+    background: var(--gh-fundo-cabecalho-tabela);
+    border: 1px solid var(--gh-borda);
+    border-radius: 8px;
+}
+
+.dh-linha {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 14px;
+    color: var(--gh-texto-corpo);
+}
+
+.dh-linha span:last-child {
+    color: var(--gh-texto-titulo);
+}
+
+.dh-total {
+    margin-top: 4px;
+    padding-top: 12px;
+    border-top: 1px solid var(--gh-borda);
+    align-items: center;
+}
+
+.dh-total span {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--gh-texto-titulo);
+}
+
+.dh-total strong {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--gh-texto-titulo);
+}
+
+/* ---------- Botões ---------- */
+.dh-acoes {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.dh-btn-secundario,
+.dh-btn-primario {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.dh-btn-secundario {
+    background: #FFFFFF;
+    border: 1px solid var(--gh-borda);
+    color: var(--gh-primaria);
+}
+
+.dh-btn-secundario:hover {
+    background: #F2F4F7;
+}
+
+.dh-btn-primario {
+    background: var(--gh-primaria);
+    border: 1px solid var(--gh-primaria);
+    color: #FFFFFF;
+}
+
+.dh-btn-primario:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}

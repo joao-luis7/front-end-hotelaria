@@ -218,7 +218,6 @@
     flex: 1;
 }
 
-.cabecalho,
 .area-conteudo {
     background-color: var(--cor-branco);
     padding: 25px;

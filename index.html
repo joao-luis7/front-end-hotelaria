@@ -21,12 +21,51 @@
     <!-- Estilos e Layout do Sistema -->
     <link rel="stylesheet" href="infrastructure/assets/css/style.css">
     <link rel="stylesheet" href="infrastructure/assets/css/layout.css">
+    <link rel="stylesheet" href="quartos/assets/css/painel-quartos.css">
+    <link rel="stylesheet" href="quartos/assets/css/ficha-quarto-modal.css">
+    <link rel="stylesheet" href="quartos/assets/css/quarto-form-modal.css">
+    <link rel="stylesheet" href="hospedes/assets/css/gestao-hospedes.css">
+    <link rel="stylesheet" href="produtos/assets/css/catalogo-produtos.css">
+    <link rel="stylesheet" href="funcionarios/assets/css/gestao-equipe.css">
+    <link rel="stylesheet" href="administracao/assets/css/painel-admin.css">
+    <link rel="stylesheet" href="administracao/assets/css/painel-admin-print.css">
+    <link rel="stylesheet" href="infrastructure/assets/css/login.css">
+    <link rel="stylesheet" href="reservas/assets/css/check-in.css">
+    <link rel="stylesheet" href="reservas/assets/css/detalhes-hospedagem-modal.css">
+    <link rel="stylesheet" href="pedidos/assets/css/gestao-pedidos.css">
+    <link rel="stylesheet" href="reservas/assets/css/lancar-consumo-modal.css">
+    <link rel="stylesheet" href="reservas/assets/css/check-out.css">
 
 </head>
 
 <body>
 
-    <div class="container-fluid p-0">
+    <!-- Tela de login (PB-30): exibida enquanto não há sessão -->
+    <main class="login-tela" id="tela-login" hidden>
+        <form class="login-cartao" id="form-login" novalidate>
+            <div class="login-marca">
+                <div class="sidebar-brand-icon">
+                    <svg width="19" height="13" viewBox="0 0 19 13" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <path d="M1.5 12V1H7.5V12M11.5 12V1H17.5V12M4.5 4H4.51M4.5 7H4.51M4.5 10H4.51M14.5 4H14.51M14.5 7H14.51M14.5 10H14.51" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <h1 class="login-titulo">Hotelaria</h1>
+            </div>
+            <p class="login-subtitulo">Entre com seu e-mail e senha de funcionário.</p>
+            <div class="gh-alerta gh-alerta-erro" id="login-erro" role="alert" hidden></div>
+            <div class="gh-campo-grupo">
+                <label for="login-email" class="gh-label">E-MAIL</label>
+                <input type="email" id="login-email" class="gh-input" autocomplete="username" placeholder="voce@hotel.com">
+            </div>
+            <div class="gh-campo-grupo">
+                <label for="login-senha" class="gh-label">SENHA</label>
+                <input type="password" id="login-senha" class="gh-input" autocomplete="current-password">
+            </div>
+            <button type="submit" class="gh-btn gh-btn-primario login-botao" id="btn-entrar">Entrar</button>
+        </form>
+    </main>
+
+    <div class="container-fluid p-0" id="app-layout" hidden>
         <div class="d-flex flex-column flex-md-row layout">
 
             <aside class="sidebar">
@@ -35,9 +74,9 @@
                     <a href="#painel-quartos" class="sidebar-brand">
                         <div class="sidebar-brand-icon">
                             <!-- Ícone da marca / Hotelaria -->
-                            <svg width="19" height="13" viewBox="0 0 19 13" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <path d="M1.5 12V1H7.5V12M11.5 12V1H17.5V12M4.5 4H4.51M4.5 7H4.51M4.5 10H4.51M14.5 4H14.51M14.5 7H14.51M14.5 10H14.51" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>
-                            </svg>
+                           <svg width="19" height="13" viewBox="0 0 19 13" fill="none" xmlns="http://www.w3.org/2000/svg">
+                               <path d="M1.5 12V1H7.5V12M11.5 12V1H17.5V12M4.5 4H4.51M4.5 7H4.51M4.5 10H4.51M14.5 4H14.51M14.5 7H14.51M14.5 10H14.51" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>
+                           </svg>
                         </div>
                         <h4 class="sidebar-brand-title">Hotelaria</h4>
                     </a>
@@ -47,7 +86,7 @@
                             <li class="sidebar-nav-item">
                                 <a href="#painel-quartos" class="sidebar-nav-link active" data-route="painel-quartos">
                                     <span class="sidebar-nav-icon">
-                                        <img src="infrastructure/assets/images/icons/dashboard-icon.svg" width="15" height="15" alt="" aria-hidden="true">
+                                          <img src="infrastructure/assets/images/icons/dashboard-icon.svg" width="15" height="15" alt="" aria-hidden="true">
                                     </span>
                                     <span>Painel de Quartos</span>
                                 </a>
@@ -66,6 +105,34 @@
                                         <img src="infrastructure/assets/images/icons/hospedes-icon.svg" width="19" height="14" alt="" aria-hidden="true">
                                     </span>
                                     <span>Hóspedes</span>
+                                </a>
+                            </li>
+                            <li class="sidebar-nav-item">
+                                <a href="#produtos" class="sidebar-nav-link" data-route="produtos">
+                                    <span class="sidebar-nav-icon">
+                                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <path d="M2 4.5 8 1.5l6 3v7l-6 3-6-3z"/><path d="M2 4.5 8 7.5l6-3M8 7.5v7"/>
+                                        </svg>
+                                    </span>
+                                    <span>Catálogo</span>
+                                </a>
+                            </li>
+                            <li class="sidebar-nav-item">
+                                <a href="#equipe" class="sidebar-nav-link" data-route="equipe">
+                                    <span class="sidebar-nav-icon">
+                                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <path d="M8 1.5 2.5 3.5v4c0 3.3 2.3 6 5.5 7 3.2-1 5.5-3.7 5.5-7v-4z"/><path d="M5.8 8l1.5 1.5 3-3"/>
+                                        </svg>
+                                    </span>
+                                    <span>Equipe</span>
+                                </a>
+                            </li>
+                            <li class="sidebar-nav-item">
+                                <a href="#administracao" class="sidebar-nav-link" data-route="administracao">
+                                    <span class="sidebar-nav-icon">
+                                        <img src="infrastructure/assets/images/icons/relatorios-icon.svg" width="16" height="16" alt="" aria-hidden="true">
+                                    </span>
+                                    <span>Relatórios</span>
                                 </a>
                             </li>
                             <li class="sidebar-nav-item">
@@ -88,6 +155,7 @@
                             <span class="sidebar-user-role" id="data-atual">10/11/2026</span>
                         </div>
                     </div>
+                    <button type="button" class="sidebar-sair" id="btn-sair">Sair</button>
                 </div>
 
             </aside>
@@ -116,12 +184,46 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
         crossorigin="anonymous"></script>
-
-    <!-- Roteador SPA -->
-    <script src="infrastructure/assets/js/roteador.js"></script>
-
+    <!-- Cliente HTTP da API -->
+    <script src="infrastructure/assets/js/api-client.js"></script>
+    <!-- Serviço e Modal Ficha do Quarto (PB-04) / Cadastro e Edição (PB-34) -->
+    <script src="quartos/assets/js/quarto-service.js"></script>
+    <script src="quartos/assets/js/quarto-form-modal.js"></script>
+    <script src="quartos/assets/js/ficha-quarto-modal.js"></script>
+    <!-- Painel de Quartos (monta contadores e cards) -->
+    <script src="quartos/assets/js/painel-quartos.js"></script>
+    <!-- Serviço e Controlador de Gestão de Hóspedes (PB-07 + PB-08) -->
+    <script src="hospedes/assets/js/hospede-service.js"></script>
+    <script src="hospedes/assets/js/gestao-hospedes.js"></script>
+    <!-- Catálogo de Insumos (PB-19) -->
+    <script src="produtos/assets/js/produto-service.js"></script>
+    <script src="produtos/assets/js/catalogo-produtos.js"></script>
+    <!-- Gestão de Equipe / Painel Admin (PB-33) -->
+    <script src="funcionarios/assets/js/funcionario-service.js"></script>
+    <script src="funcionarios/assets/js/gestao-equipe.js"></script>
+    <!-- Painel Admin: Dashboard Gerencial e Relatório Financeiro (PB-35 + PB-36) -->
+    <script src="administracao/assets/js/admin-service.js"></script>
+    <script src="administracao/assets/js/painel-admin.js"></script>
+    <!-- Serviço, Modal Compartilhado e Controlador do Check-in (PB-05 + PB-06 + PB-15) -->
+    <script src="reservas/assets/js/reserva-service.js"></script>
+    <script src="reservas/assets/js/check-in-modal.js"></script>
+    <script src="reservas/assets/js/check-in.js"></script>
+    <!-- Modal Detalhes da Hospedagem (FolioRespostaDTO) -->
+    <script src="reservas/assets/js/detalhes-hospedagem-modal.js"></script>
+    <!-- Modal Lançar Consumo -->
+    <script src="reservas/assets/js/lancar-consumo-modal.js"></script>
+    <!-- Fechamento de conta e Check-out -->
+    <script src="reservas/assets/js/check-out-service.js"></script>
+    <script src="reservas/assets/js/check-out.js"></script>
+    <!-- Pedidos / room service -->
+    <script src="pedidos/assets/js/pedido-service.js"></script>
+    <script src="pedidos/assets/js/gestao-pedidos.js"></script>
     <!-- JavaScript próprio -->
     <script src="infrastructure/assets/js/main.js"></script>
+    <!-- Roteador SPA -->
+    <script src="infrastructure/assets/js/roteador.js"></script>
+    <!-- Tela de login (PB-30) -->
+    <script src="infrastructure/assets/js/login.js"></script>
 
 </body>
 
